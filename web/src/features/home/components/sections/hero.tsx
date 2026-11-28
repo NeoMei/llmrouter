@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 
 import {
+  FEATURED_AGENT_APPS,
   getHeroPrimaryAction,
   HERO_DOCS_PATH,
   SUPPORTED_CODING_APPS,
@@ -41,6 +42,28 @@ const SUPPORTED_APP_ICONS = {
   codex: Codex,
   'open-code': OpenCode,
 } as const
+
+const AGENT_APPLICATIONS = [
+  ...SUPPORTED_CODING_APPS.map((app) => {
+    const Icon = SUPPORTED_APP_ICONS[app.id]
+    return {
+      ...app,
+      icon: <Icon aria-hidden='true' size={24} className='shrink-0' />,
+    }
+  }),
+  ...FEATURED_AGENT_APPS.map((app) => ({
+    ...app,
+    icon: (
+      <img
+        src={app.logo}
+        alt=''
+        width={24}
+        height={24}
+        className='size-6 shrink-0 object-contain'
+      />
+    ),
+  })),
+]
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
@@ -124,42 +147,28 @@ export function Hero(props: HeroProps) {
             </Button>
           </div>
 
-          {/* Supported coding applications */}
           <div
             className='landing-animate-fade-up mt-10 w-full max-w-xl opacity-0'
             style={{ animationDelay: '240ms' }}
           >
-            <div className='mb-4 flex flex-col gap-1'>
-              <span className='text-muted-foreground/50 text-[10px] font-bold tracking-[0.15em] uppercase'>
-                {t('Supported Applications')}
-              </span>
-              <p className='text-muted-foreground/60 text-xs leading-relaxed'>
-                {t(
-                  'Connect your coding tools with an API key and a compatible endpoint.'
-                )}
-              </p>
-            </div>
-            <div className='flex flex-wrap items-center gap-3'>
-              {SUPPORTED_CODING_APPS.map((app) => {
-                const AppIcon = SUPPORTED_APP_ICONS[app.id]
-                return (
+            <h2 className='text-muted-foreground mb-3 text-xs font-medium tracking-wide'>
+              {t('Agent Applications')}
+            </h2>
+            <ul className='flex flex-wrap gap-2'>
+              {AGENT_APPLICATIONS.map((app) => (
+                <li key={app.id}>
                   <a
-                    key={app.id}
                     href={app.href}
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
+                    className='border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-colors'
                   >
-                    <AppIcon
-                      aria-hidden='true'
-                      size={24}
-                      className='shrink-0'
-                    />
+                    {app.icon}
                     <span>{app.name}</span>
                   </a>
-                )
-              })}
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

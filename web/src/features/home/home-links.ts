@@ -61,3 +61,36 @@ export const SUPPORTED_CODING_APPS = [
     href: 'https://opencode.ai/',
   },
 ] as const
+
+export const FEATURED_AGENT_APPS = [
+  {
+    id: 'superwagie',
+    name: '犇马',
+    href: 'https://www.superwagie.com/',
+    logo: '/brand/agents/superwagie.png',
+  },
+  {
+    id: 'workbuddy',
+    name: 'WorkBuddy',
+    href: 'https://www.workbuddy.cn/',
+    logo: '/brand/agents/workbuddy.svg',
+  },
+  {
+    id: 'zcode',
+    name: 'ZCode',
+    href: 'https://zcode.z.ai/cn',
+    logo: '/brand/agents/zcode.png',
+  },
+  {
+    id: 'qwenwork',
+    name: '千问办公',
+    href: 'https://qwenwork.cn/',
+    logo: '/brand/agents/qwenwork.png',
+  },
+  {
+    id: 'doubao-work',
+    name: '豆包工作',
+    href: 'https://www.doubao.com/work',
+    logo: '/brand/agents/doubao-work.png',
+  },
+] as const

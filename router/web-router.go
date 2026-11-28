@@ -22,6 +22,13 @@ func SetWebRouter(router *gin.Engine, assets WebAssets, pluginDispatcher gin.Han
 	frontendFS := common.EmbedFolder(assets.BuildFS, "web/dist")
 	compress := gzip.Gzip(gzip.DefaultCompression)
 
+	for _, path := range []string{"/brand", "/brand/"} {
+		router.Match([]string{http.MethodGet, http.MethodHead}, path, func(c *gin.Context) {
+			c.Header("Cache-Control", "no-cache")
+			c.Redirect(http.StatusTemporaryRedirect, "/brand.html")
+		})
+	}
+
 	router.NoRoute(
 		pluginDispatcher,
 		middleware.RouteTag("web"),

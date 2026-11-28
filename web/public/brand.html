@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>万流 LLMRouter · 品牌素材</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/wanliu-tab.svg" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family:
+          'Public Sans',
+          system-ui,
+          -apple-system,
+          sans-serif;
+        color: #302a25;
+        background: #faf7f2;
+        --panel: #fffdf9;
+        --line: #e6dbcf;
+        --muted: #63564d;
+        --link: #833f24;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color: #f8f5f0;
+          background: #201b18;
+          --panel: #2a2320;
+          --line: #4e3f36;
+          --muted: #d0bfb3;
+          --link: #f4c5a7;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        width: min(100% - 2.5rem, 60rem);
+        margin: 0 auto;
+        padding: 3rem 0;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 0.2em;
+      }
+      h1 {
+        margin: 3rem 0 0.75rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+      }
+      p {
+        max-width: 40rem;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .assets {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+      figure {
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.85rem;
+        overflow: hidden;
+        background: var(--panel);
+      }
+      .preview {
+        display: grid;
+        place-items: center;
+        min-height: 10rem;
+        padding: 1.25rem;
+        background: #f8f5f0;
+      }
+      .preview.dark {
+        background: #302a25;
+      }
+      .preview img {
+        display: block;
+        width: 100%;
+        max-width: 14rem;
+      }
+      .preview img.mark {
+        width: 5rem;
+      }
+      figcaption {
+        padding: 1rem;
+      }
+      figcaption strong {
+        display: block;
+        margin-bottom: 0.55rem;
+      }
+      footer {
+        margin-top: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      @media (max-width: 42rem) {
+        main {
+          padding: 2rem 0;
+        }
+        h1 {
+          margin-top: 2rem;
+        }
+        .assets {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">返回万流首页</a>
+      <h1>万流 LLMRouter 品牌素材</h1>
+      <p>
+        汇流标志以三条路径汇成一个出口，呼应万流「多种模型，一个入口」的产品定位。
+      </p>
+      <div class="assets">
+        <figure>
+          <div class="preview">
+            <img
+              class="mark"
+              src="/brand/llmrouter-confluence.svg"
+              alt="万流汇流标志"
+            />
+          </div>
+          <figcaption>
+            <strong>汇流标志</strong>
+            <a href="/brand/llmrouter-confluence.svg" download>下载 SVG</a>
+            · <a href="/logo.png" download="wanliu-logo.png">下载 PNG</a>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="preview">
+            <img
+              src="/brand/llmrouter-wordmark.svg"
+              alt="万流横版标志，浅色背景"
+            />
+          </div>
+          <figcaption>
+            <strong>横版标志（浅色背景）</strong>
+            <a href="/brand/llmrouter-wordmark.svg" download>下载 SVG</a>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="preview dark">
+            <img
+              src="/brand/llmrouter-wordmark-dark.svg"
+              alt="万流横版标志，深色背景"
+            />
+          </div>
+          <figcaption>
+            <strong>横版标志（深色背景）</strong>
+            <a href="/brand/llmrouter-wordmark-dark.svg" download>下载 SVG</a>
+          </figcaption>
+        </figure>
+      </div>
+      <footer>
+        <a href="/brand/PublicSans-OFL.txt">Public Sans 字体许可</a>
+        <a href="https://www.quukk.com/products/llmrouter.html"
+          >Quukk 官网产品介绍</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

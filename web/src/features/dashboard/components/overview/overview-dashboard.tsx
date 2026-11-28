@@ -90,7 +90,7 @@ type DashboardActionPath =
   | '/playground'
   | '/channels'
   | '/usage-logs'
-  | '/pricing'
+  | '/docs'
 
 interface StartStep {
   title: string
@@ -553,9 +553,9 @@ export function OverviewDashboard() {
         icon: FileText,
       },
       {
-        title: t('Pricing'),
-        description: t('Review model rates before scaling traffic'),
-        to: '/pricing',
+        title: t('Docs'),
+        description: t('Connect an Agent or application with an API key'),
+        to: '/docs',
         icon: BookOpen,
       },
     ],

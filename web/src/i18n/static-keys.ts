@@ -422,6 +422,14 @@ export const STATIC_I18N_KEYS = [
   'Sync from the public upstream metadata repository.',
   'Upload or reference a local configuration file.',
 
+  // Public home page (dynamic action and statistics labels)
+  'Get API Key',
+  'Get Started',
+  'API request examples',
+  'model families shown',
+  'coding clients supported',
+  'unified API key',
+
   // Subscription constants (dynamic labelKey)
   'years',
   'months',

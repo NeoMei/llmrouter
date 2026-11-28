@@ -17,18 +17,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Construction } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DEFAULT_LOGO } from '@/lib/constants'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getAboutContent } from './api'
 
-function EmptyAboutState() {
+function DefaultAbout() {
   const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
 
@@ -36,17 +36,44 @@ function EmptyAboutState() {
     <div className='flex min-h-[60vh] items-center justify-center p-8'>
       <div className='max-w-2xl space-y-6 text-center'>
         <div className='flex justify-center'>
-          <Construction className='text-muted-foreground h-24 w-24' />
+          <img src={DEFAULT_LOGO} alt='' className='size-24' />
         </div>
         <div className='space-y-2'>
-          <h2 className='text-2xl font-bold'>{t('No About Content Set')}</h2>
+          <h1 className='text-2xl font-bold'>
+            {t('About {{name}}', { name: t('Wanliu LLMRouter') })}
+          </h1>
           <p className='text-muted-foreground'>
             {t(
-              'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
+              'A unified AI API gateway and management platform for model routing, requests and usage.'
+            )}
+          </p>
+          <p className='text-muted-foreground'>
+            {t(
+              'LLMRouter is part of Quukk’s infrastructure for AgentOrg. It brings model access and usage management to AI applications and agents.'
             )}
           </p>
         </div>
         <div className='space-y-4 text-sm'>
+          <p>
+            <a
+              href='https://www.quukk.com/products/llmrouter.html'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              {t('Quukk Product Overview')}
+            </a>
+          </p>
+          <p>
+            <a
+              href='https://github.com/NeoMei/llmrouter'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary hover:underline'
+            >
+              NeoMei/llmrouter
+            </a>
+          </p>
           <p>
             {t('New API Project Repository:')}{' '}
             <a
@@ -96,6 +123,9 @@ function EmptyAboutState() {
             </a>
           </p>
           <p className='text-muted-foreground'>
+            {t('Frontend design and development by New API contributors.')}
+          </p>
+          <p className='text-muted-foreground'>
             {t('This project must be used in compliance with the')}{' '}
             <a
               href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
@@ -141,7 +171,7 @@ export function About() {
   if (!hasContent) {
     return (
       <PublicLayout>
-        <EmptyAboutState />
+        <DefaultAbout />
       </PublicLayout>
     )
   }

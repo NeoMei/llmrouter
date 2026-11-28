@@ -23,9 +23,12 @@ import { useTranslation } from 'react-i18next'
 import { AnimateInView } from '@/components/animate-in-view'
 import { Button } from '@/components/ui/button'
 
+import { getHeroPrimaryAction, HERO_DOCS_PATH } from '../../home-links'
+
 interface CTAProps {
   className?: string
-  isAuthenticated?: boolean
+  isAuthenticated: boolean
+  registrationEnabled: boolean
 }
 
 export function CTA(props: CTAProps) {
@@ -34,6 +37,8 @@ export function CTA(props: CTAProps) {
   if (props.isAuthenticated) {
     return null
   }
+
+  const primaryAction = getHeroPrimaryAction(false, props.registrationEnabled)
 
   return (
     <section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
@@ -54,28 +59,31 @@ export function CTA(props: CTAProps) {
         animation='scale-in'
       >
         <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-4xl'>
-          {t('Ready to simplify')}
+          {t('Ready to connect')}
           <br />
           <span className='bg-gradient-to-r from-blue-400 via-violet-400 to-purple-500 bg-clip-text text-transparent'>
-            {t('your AI integration?')}
+            {t('your application?')}
           </span>
         </h2>
         <p className='text-muted-foreground/80 mx-auto mt-5 max-w-md text-sm leading-relaxed md:text-base'>
           {t(
-            'Deploy your own gateway and start routing requests through your configured upstream services.'
+            'Create an API key, select an available model, and connect your application or coding tool.'
           )}
         </p>
         <div className='mt-8 flex items-center justify-center gap-3'>
-          <Button className='group rounded-lg' render={<Link to='/sign-up' />}>
-            {t('Get Started')}
+          <Button
+            className='group rounded-lg'
+            render={<Link to={primaryAction.to} />}
+          >
+            {t(primaryAction.labelKey)}
             <ArrowRight className='ml-1 size-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
           </Button>
           <Button
             variant='outline'
             className='border-border/50 hover:border-border hover:bg-muted/50 rounded-lg'
-            render={<Link to='/pricing' />}
+            render={<Link to={HERO_DOCS_PATH} />}
           >
-            {t('View Pricing')}
+            {t('Docs')}
           </Button>
         </div>
       </AnimateInView>

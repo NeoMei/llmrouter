@@ -207,6 +207,56 @@ var flashCatalogLabels = map[string]string{
 	flashEconomyID: "DeepSeek V4.1 Flash Economy",
 }
 
+// CatalogModel identifies one selectable model and the legacy IDs accepted by this key.
+type CatalogModel struct {
+	ID               string   `json:"id"`
+	DisplayName      string   `json:"displayName,omitempty"`
+	CompatibilityIDs []string `json:"compatibilityIds,omitempty"`
+}
+
+// catalogAliases is shared by management discovery and the credential-scoped list.
+func catalogAliases(hasCanonical bool, eligible func(string) bool) []string {
+	var aliases []string
+	if hasCanonical {
+		for _, id := range flashCompatibilityIDs {
+			if eligible(id) {
+				aliases = append(aliases, id)
+			}
+		}
+	}
+	return aliases
+}
+
+func ManagedCatalogModels(names []string) ([]CatalogModel, error) {
+	available := make(map[string]bool, len(names))
+	for _, name := range names {
+		available[name] = true
+	}
+	var overrides []string
+	if available[flashCatalogID] {
+		err := DB.Model(&Model{}).Where("name_rule = ? AND model_name IN ?", NameRuleExact, flashCompatibilityIDs).Pluck("model_name", &overrides).Error
+		if err != nil {
+			return nil, err
+		}
+	}
+	aliases := catalogAliases(available[flashCatalogID], func(id string) bool {
+		return available[id] && !slices.Contains(overrides, id)
+	})
+	for _, alias := range aliases {
+		delete(available, alias)
+	}
+	rows := make([]CatalogModel, 0, len(available))
+	for id := range available {
+		row := CatalogModel{ID: id, DisplayName: flashCatalogLabels[id]}
+		if id == flashCatalogID {
+			row.CompatibilityIDs = aliases
+		}
+		rows = append(rows, row)
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].ID < rows[j].ID })
+	return rows, nil
+}
+
 // SearchModelsWithChannels augments metadata with concrete configured names.
 // Synthetic rows never persist and never affect the public pricing catalog.
 func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offset, limit int) ([]*Model, int64, error) {
@@ -225,14 +275,9 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 	for _, name := range exactNames {
 		delete(configured, name)
 	}
-	var aliases []string
-	if hasFlashRoute {
-		for _, alias := range flashCompatibilityIDs {
-			if _, ok := configured[alias]; ok {
-				aliases = append(aliases, alias)
-				delete(configured, alias)
-			}
-		}
+	aliases := catalogAliases(hasFlashRoute, func(id string) bool { return len(configured[id]) > 0 })
+	for _, alias := range aliases {
+		delete(configured, alias)
 	}
 	term := strings.ToLower(keyword)
 	var extraNames []string

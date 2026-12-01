@@ -707,6 +707,13 @@ export function parseTaskResult() { return {}; }
 				require.Equal(t, canonical, search("keyword=economy", 1)[0].ModelName)
 				require.Equal(t, pro, search("keyword="+pro, 1)[0].ModelName)
 				require.Len(t, search("keyword=deepseek&square_state=visible", 2), 2)
+				rows, err := model.ManagedCatalogModels([]string{canonical, economy, pro})
+				require.NoError(t, err)
+				require.Equal(t, []model.CatalogModel{{ID: canonical, DisplayName: "DeepSeek V4.1 Flash", CompatibilityIDs: []string{economy}}, {ID: pro}}, rows)
+				rows, err = model.ManagedCatalogModels([]string{economy})
+				require.NoError(t, err)
+				require.Equal(t, economy, rows[0].ID)
+				require.Empty(t, rows[0].CompatibilityIDs)
 				meta := model.Model{ModelName: canonical, Status: 1}
 				require.NoError(t, meta.Insert())
 				require.Equal(t, meta.Id, search("keyword="+aliases[0]+"&status=enabled", 1)[0].Id)

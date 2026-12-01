@@ -190,7 +190,6 @@ func buildOpenAIModel(modelName string, ownerByModel map[string]string) dto.Open
 	if owner, ok := ownerByModel[modelName]; ok && owner != "" {
 		oaiModel.OwnedBy = owner
 	}
-	oaiModel.SupportedEndpointTypes = model.GetModelSupportEndpointTypes(modelName)
 	return oaiModel
 }
 
@@ -283,7 +282,9 @@ func ListModels(c *gin.Context, modelType int) {
 	}
 	userOpenAiModels := make([]dto.OpenAIModels, 0, len(userModelNames))
 	for _, modelName := range userModelNames {
-		userOpenAiModels = append(userOpenAiModels, buildOpenAIModel(modelName, ownerByModel))
+		item := buildOpenAIModel(modelName, ownerByModel)
+		item.SupportedEndpointTypes = model.GetModelSupportEndpointTypes(modelName, ownerGroups...)
+		userOpenAiModels = append(userOpenAiModels, item)
 	}
 
 	switch modelType {

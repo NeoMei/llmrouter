@@ -25,6 +25,7 @@ import { useStatus } from '@/hooks/use-status'
 import { api } from '@/lib/api'
 import {
   getModuleAccessForGuard,
+  requireChatModule,
   type HeaderNavModule,
 } from '@/lib/nav-modules'
 import {
@@ -262,4 +263,44 @@ describe('module guard status freshness', () => {
       })
     }
   )
+})
+
+describe('chat module route access', () => {
+  test.each([
+    [{ enabled: false }, 'chat', false],
+    [{ enabled: false }, 'playground', false],
+    [{ chat: false }, 'chat', false],
+    [{ chat: false }, 'playground', true],
+    [{ playground: false }, 'playground', false],
+    [{}, 'chat', true],
+  ] as const)(
+    'applies the live config %j to %s',
+    async (chat, module, allowed) => {
+      const queryClient = createQueryClient()
+      window.localStorage.setItem('status', '{}')
+      apiClient.get = async () => ({
+        data: {
+          success: true,
+          data: { SidebarModulesAdmin: JSON.stringify({ chat }) },
+        },
+      })
+      const result = requireChatModule(queryClient, module)
+      if (allowed) await expect(result).resolves.toBeUndefined()
+      else
+        await expect(result).rejects.toMatchObject({
+          options: { to: '/dashboard' },
+        })
+    }
+  )
+
+  test('skips the chat page when site status is unavailable', async () => {
+    apiClient.get = async () => {
+      throw new Error('Status unavailable')
+    }
+    await expect(
+      requireChatModule(createQueryClient(), 'chat')
+    ).rejects.toMatchObject({
+      options: { to: '/dashboard' },
+    })
+  })
 })

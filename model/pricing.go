@@ -27,6 +27,7 @@ type PricingPluginVariant struct {
 }
 
 type Pricing struct {
+	channelEndpoints       modelChannelEndpoints
 	BillingPluginVariants  []PricingPluginVariant               `json:"billing_plugin_variants,omitempty"`
 	ModelName              string                               `json:"model_name"`
 	Description            string                               `json:"description,omitempty"`
@@ -68,7 +69,7 @@ var (
 	vendorsList          []PricingVendor
 	supportedEndpointMap map[string]common.EndpointInfo
 	lastGetPricingTime   time.Time
-	updatePricingLock    sync.Mutex
+	updatePricingLock    sync.RWMutex
 
 	// 缓存映射：模型名 -> 启用分组 / 计费类型
 	modelEnableGroups     = make(map[string][]string)
@@ -77,20 +78,24 @@ var (
 )
 
 var (
-	modelSupportEndpointTypes = make(map[string][]constant.EndpointType)
+	modelSupportEndpoints     = make(map[string]modelChannelEndpoints)
 	modelSupportEndpointsLock = sync.RWMutex{}
 )
 
 func GetPricing() []Pricing {
-	if time.Since(lastGetPricingTime) > time.Minute*1 || len(pricingMap) == 0 {
-		updatePricingLock.Lock()
-		defer updatePricingLock.Unlock()
-		// Double check after acquiring the lock
-		if time.Since(lastGetPricingTime) > time.Minute*1 || len(pricingMap) == 0 {
-			modelSupportEndpointsLock.Lock()
-			defer modelSupportEndpointsLock.Unlock()
-			updatePricing()
-		}
+	updatePricingLock.RLock()
+	if len(pricingMap) != 0 && time.Since(lastGetPricingTime) <= time.Minute {
+		cached := pricingMap
+		updatePricingLock.RUnlock()
+		return cached
+	}
+	updatePricingLock.RUnlock()
+	updatePricingLock.Lock()
+	defer updatePricingLock.Unlock()
+	if len(pricingMap) == 0 || time.Since(lastGetPricingTime) > time.Minute {
+		modelSupportEndpointsLock.Lock()
+		defer modelSupportEndpointsLock.Unlock()
+		updatePricing()
 	}
 	return pricingMap
 }
@@ -106,26 +111,62 @@ func InvalidatePricingCache() {
 
 // GetVendors 返回当前定价接口使用到的供应商信息
 func GetVendors() []PricingVendor {
-	if time.Since(lastGetPricingTime) > time.Minute*1 || len(pricingMap) == 0 {
-		// 保证先刷新一次
-		GetPricing()
-	}
+	GetPricing()
+	updatePricingLock.RLock()
+	defer updatePricingLock.RUnlock()
 	return vendorsList
 }
 
-func GetModelSupportEndpointTypes(model string) []constant.EndpointType {
-	if model == "" {
-		return make([]constant.EndpointType, 0)
-	}
+func GetModelSupportEndpointTypes(name string, groups ...string) []constant.EndpointType {
+	GetPricing()
 	modelSupportEndpointsLock.RLock()
 	defer modelSupportEndpointsLock.RUnlock()
-	if endpoints, ok := modelSupportEndpointTypes[model]; ok {
-		return endpoints
+	pool := modelSupportEndpoints[name].forGroups(groups)
+	if pool.types == nil {
+		return []constant.EndpointType{}
 	}
-	return make([]constant.EndpointType, 0)
+	return pool.types
+}
+
+// Native task protocols are declared per model by the installed provider plugin.
+// A video or image contract must not inherit a generic chat label.
+func nativeMediaEndpoints(ability AbilityWithChannel) []constant.EndpointType {
+	generation := jsplugin.DefaultRegistry.Generation()
+	serves := func(path string) bool {
+		for _, binding := range generation.LookupEndpointCandidates("POST", path, ability.Model) {
+			if slices.Contains(binding.Plugin.Meta.ChannelTypes, ability.ChannelType) {
+				return true
+			}
+		}
+		return false
+	}
+	var endpoints []constant.EndpointType
+	if serves("/v1/videos") {
+		endpoints = append(endpoints, constant.EndpointTypeOpenAIVideo)
+	}
+	if serves("/v1/images/generations") {
+		endpoints = append(endpoints, constant.EndpointTypeImageGeneration)
+	}
+	if len(endpoints) > 0 && serves("/v1/responses") {
+		endpoints = append(endpoints, constant.EndpointTypeOpenAIResponse)
+	}
+	return endpoints
 }
 
 func getPricingEndpointTypesForAbility(ability AbilityWithChannel, advancedCustomConfigs map[int]*dto.AdvancedCustomConfig) []constant.EndpointType {
+	if ability.ChannelType == constant.ChannelTypeAli {
+		switch ability.Model {
+		case "text-embedding-v4", "qwen3-vl-embedding":
+			return []constant.EndpointType{constant.EndpointTypeEmbeddings}
+		case "gte-rerank-v2":
+			return []constant.EndpointType{constant.EndpointTypeJinaRerank}
+		}
+	}
+	if ability.ChannelType == constant.ChannelTypeAli || ability.ChannelType == constant.ChannelTypeVolcEngine {
+		if media := nativeMediaEndpoints(ability); len(media) > 0 {
+			return media
+		}
+	}
 	if !pricingUsesRelayRoutes(ability.ChannelType) {
 		return common.GetEndpointTypesByChannelType(ability.ChannelType, ability.Model)
 	}
@@ -136,6 +177,9 @@ func getPricingEndpointTypesForAbility(ability AbilityWithChannel, advancedCusto
 		if len(endpoints) > 0 || ability.ChannelType == constant.ChannelTypeAdvancedCustom {
 			return endpoints
 		}
+	}
+	if ability.ChannelType == constant.ChannelTypeAdvancedCustom {
+		return []constant.EndpointType{}
 	}
 	return common.GetEndpointTypesByChannelType(ability.ChannelType, ability.Model)
 }
@@ -207,13 +251,6 @@ func loadPricingAdvancedCustomConfigs(enableAbilities []AbilityWithChannel) map[
 	return configs
 }
 
-func appendPricingEndpoint(endpoints []string, endpoint string) []string {
-	if endpoint == "" || common.StringsContains(endpoints, endpoint) {
-		return endpoints
-	}
-	return append(endpoints, endpoint)
-}
-
 func updatePricing() {
 	//modelRatios := common.GetModelRatios()
 	enableAbilities, err := GetAllEnableAbilityWithChannels()
@@ -276,72 +313,50 @@ func updatePricing() {
 		}
 	}
 
-	//这里使用切片而不是Set，因为一个模型可能支持多个端点类型，并且第一个端点是优先使用端点
-	modelSupportEndpointsStr := make(map[string][]string)
 	advancedCustomConfigs := loadPricingAdvancedCustomConfigs(enableAbilities)
-
-	// 先根据已有能力填充原生端点
+	modelSupportEndpoints = make(map[string]modelChannelEndpoints)
 	for _, ability := range enableAbilities {
-		endpoints := modelSupportEndpointsStr[ability.Model]
-		channelTypes := getPricingEndpointTypesForAbility(ability, advancedCustomConfigs)
-		for _, channelType := range channelTypes {
-			if !common.StringsContains(endpoints, string(channelType)) {
-				endpoints = append(endpoints, string(channelType))
-			}
-		}
-		modelSupportEndpointsStr[ability.Model] = endpoints
-	}
-
-	// 再补充模型自定义端点：若配置有效则追加到已有推断，不再裁剪渠道真实能力
-	for modelName, meta := range metaMap {
-		if strings.TrimSpace(meta.Endpoints) == "" {
+		if ability.ChannelStatus != common.ChannelStatusEnabled {
 			continue
 		}
-		var raw map[string]any
-		if err := common.Unmarshal([]byte(meta.Endpoints), &raw); err == nil {
-			endpoints := modelSupportEndpointsStr[modelName]
-			for k, v := range raw {
-				switch v.(type) {
-				case string, map[string]any:
-					endpoints = appendPricingEndpoint(endpoints, k)
-				}
-			}
-			if len(endpoints) > 0 {
-				modelSupportEndpointsStr[modelName] = endpoints
-			}
+		m := modelSupportEndpoints[ability.Model]
+		if m.groups == nil {
+			m.groups = make(map[string]endpointPool)
 		}
-	}
-
-	modelSupportEndpointTypes = make(map[string][]constant.EndpointType)
-	for model, endpoints := range modelSupportEndpointsStr {
-		supportedEndpoints := make([]constant.EndpointType, 0)
-		for _, endpointStr := range endpoints {
-			endpointType := constant.EndpointType(endpointStr)
-			supportedEndpoints = append(supportedEndpoints, endpointType)
+		channel := endpointPool{
+			firstChannel: ability.ChannelId,
+			types:        getPricingEndpointTypesForAbility(ability, advancedCustomConfigs),
 		}
-		modelSupportEndpointTypes[model] = supportedEndpoints
+		m.groups[ability.Group] = m.groups[ability.Group].intersect(channel)
+		m.all = m.all.intersect(channel)
+		modelSupportEndpoints[ability.Model] = m
 	}
 
 	// 构建全局 supportedEndpointMap（默认 + 自定义覆盖）
 	supportedEndpointMap = make(map[string]common.EndpointInfo)
 	// 1. 默认端点
-	for _, endpoints := range modelSupportEndpointTypes {
-		for _, et := range endpoints {
-			if info, ok := common.GetDefaultEndpointInfo(et); ok {
-				if _, exists := supportedEndpointMap[string(et)]; !exists {
-					supportedEndpointMap[string(et)] = info
+	for _, m := range modelSupportEndpoints {
+		for _, pool := range m.groups {
+			for _, et := range pool.types {
+				if info, ok := common.GetDefaultEndpointInfo(et); ok {
+					if _, exists := supportedEndpointMap[string(et)]; !exists {
+						supportedEndpointMap[string(et)] = info
+					}
 				}
 			}
 		}
 	}
 	// 2. 自定义端点（models 表）覆盖默认
-	for _, meta := range metaMap {
+	for name, meta := range metaMap {
 		if strings.TrimSpace(meta.Endpoints) == "" {
 			continue
 		}
 		var raw map[string]any
 		if err := common.Unmarshal([]byte(meta.Endpoints), &raw); err == nil {
 			for k, v := range raw {
+				if !modelSupportEndpoints[name].supportsInAnyGroup(constant.EndpointType(k)) {
+					continue
+				}
 				switch val := v.(type) {
 				case string:
 					supportedEndpointMap[k] = common.EndpointInfo{Path: val, Method: "POST"}
@@ -366,7 +381,8 @@ func updatePricing() {
 		pricing := Pricing{
 			ModelName:              model,
 			EnableGroup:            groups.Items(),
-			SupportedEndpointTypes: modelSupportEndpointTypes[model],
+			SupportedEndpointTypes: modelSupportEndpoints[model].all.types,
+			channelEndpoints:       modelSupportEndpoints[model],
 		}
 
 		// 补充模型元数据（描述、标签、供应商、状态）
@@ -498,5 +514,7 @@ func updatePricing() {
 
 // GetSupportedEndpointMap 返回全局端点到路径的映射
 func GetSupportedEndpointMap() map[string]common.EndpointInfo {
+	updatePricingLock.RLock()
+	defer updatePricingLock.RUnlock()
 	return supportedEndpointMap
 }

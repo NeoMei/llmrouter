@@ -11,9 +11,13 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
+	appdto "github.com/QuantumNous/new-api/dto"
+	"github.com/QuantumNous/new-api/i18n"
+	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
 	perfmetrics "github.com/QuantumNous/new-api/pkg/perf_metrics"
 	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/config"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
@@ -709,4 +713,52 @@ func TestSetupLoginDoesNotTouchPasswordWhenPasswordFieldOmitted(t *testing.T) {
 	var stored model.User
 	require.NoError(t, db.First(&stored, user.Id).Error)
 	assert.Equal(t, hashedPassword, stored.Password)
+}
+
+func TestModelCatalogAndRelayAgreeOnSharedEndpoint(t *testing.T) {
+	require.NoError(t, i18n.Init())
+	setupModelListControllerTestDB(t)
+	defer model.InvalidatePricingCache()
+	const name = "deepseek-v4-pro"
+	for id, typ := range []int{constant.ChannelTypeDeepSeek, constant.ChannelTypeOpenAI} {
+		channel := &model.Channel{Id: id + 1, Type: typ, Name: fmt.Sprint("provider-", id), Key: "fixture", Status: common.ChannelStatusEnabled, Group: "default", Models: name}
+		require.NoError(t, channel.Insert())
+	}
+	model.InitChannelCache()
+	prices := modelSquareData[[]model.Pricing](t, GetPricing, "/api/pricing", "default")
+	require.Len(t, prices, 1)
+	require.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAI}, prices[0].SupportedEndpointTypes)
+
+	catalog := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(catalog)
+	ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/models", nil)
+	common.SetContextKey(ctx, constant.ContextKeyTokenGroup, "default")
+	withTieredBillingConfig(t, map[string]string{name: "tiered_expr"}, map[string]string{name: `tier("standard",p+c)`})
+	ListModels(ctx, constant.ChannelTypeOpenAI)
+	items := decodeListModelsPayload(t, catalog).Data
+	require.Len(t, items, 1)
+	require.Equal(t, prices[0].SupportedEndpointTypes, items[0].SupportedEndpointTypes)
+
+	router := gin.New()
+	router.Use(func(c *gin.Context) { common.SetContextKey(c, constant.ContextKeyUsingGroup, "default") }, middleware.Distribute())
+	for _, path := range []string{"/v1/responses", "/v1/messages", "/v1/chat/completions"} {
+		router.POST(path, func(c *gin.Context) { c.Status(http.StatusNoContent) })
+		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{"model":"deepseek-v4-pro","messages":[{"role":"user","content":"x"}],"input":"x"}`))
+		request.Header.Set("Content-Type", "application/json")
+		reply := httptest.NewRecorder()
+		router.ServeHTTP(reply, request)
+		if path == "/v1/chat/completions" {
+			require.Equal(t, http.StatusNoContent, reply.Code, reply.Body.String())
+		} else {
+			require.Equal(t, http.StatusBadRequest, reply.Code, reply.Body.String())
+			require.Contains(t, reply.Body.String(), "invalid_request")
+		}
+	}
+	pinned, _ := gin.CreateTestContext(httptest.NewRecorder())
+	pinned.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+	service.GetChannelConstraints(pinned).AddPin(appdto.ChannelPin{Source: appdto.PinSourceToken, ChannelId: 1})
+	service.GetChannelConstraints(pinned).AddFilter(appdto.ChannelFilter{Kind: appdto.FilterRequestPath, RequestPath: "/v1/responses"})
+	channel, _, selectErr := service.SelectChannelForRequest(pinned, name, &service.RetryParam{Ctx: pinned, TokenGroup: "default", RequestPath: "/v1/responses", ModelName: name})
+	require.Nil(t, selectErr)
+	require.Equal(t, 1, channel.Id)
 }

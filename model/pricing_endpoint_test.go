@@ -107,7 +107,7 @@ func TestPricingAdvancedCustomUsesConfiguredEndpointTypes(t *testing.T) {
 	}, byModel["gpt-4o"])
 }
 
-func TestPricingModelMetadataEndpointsMergeWithAdvancedCustomInference(t *testing.T) {
+func TestPricingMetadataCannotAddAnUnsupportedChannelEndpoint(t *testing.T) {
 	resetPricingEndpointTestTables(t)
 
 	insertPricingEndpointChannel(t, 103, constant.ChannelTypeAdvancedCustom, pricingEndpointAdvancedCustomConfig(
@@ -132,11 +132,10 @@ func TestPricingModelMetadataEndpointsMergeWithAdvancedCustomInference(t *testin
 
 	assert.Equal(t, []constant.EndpointType{
 		constant.EndpointTypeOpenAIResponse,
-		constant.EndpointTypeOpenAI,
 	}, byModel["gemini-2.5-flash"])
 }
 
-func TestPricingModelMetadataEndpointsCanProvideEndpointWithoutChannelInference(t *testing.T) {
+func TestPricingMetadataCannotCreateMissingChannelCapabilities(t *testing.T) {
 	resetPricingEndpointTestTables(t)
 
 	insertPricingEndpointChannel(t, 104, constant.ChannelTypeAdvancedCustom, pricingEndpointAdvancedCustomConfig(
@@ -159,10 +158,10 @@ func TestPricingModelMetadataEndpointsCanProvideEndpointWithoutChannelInference(
 
 	byModel := pricingEndpointTypesByModel(t)
 
-	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAI}, byModel["metadata-only-model"])
+	assert.Empty(t, byModel["metadata-only-model"])
 }
 
-func TestPricingAdvancedCustomMissingConfigFallsBackToChannelType(t *testing.T) {
+func TestPricingAdvancedCustomMissingConfigOffersNoEndpoints(t *testing.T) {
 	resetPricingEndpointTestTables(t)
 
 	insertPricingEndpointChannel(t, 102, constant.ChannelTypeAdvancedCustom, dto.ChannelOtherSettings{})
@@ -170,7 +169,7 @@ func TestPricingAdvancedCustomMissingConfigFallsBackToChannelType(t *testing.T) 
 
 	byModel := pricingEndpointTypesByModel(t)
 
-	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAI}, byModel["gpt-4o"])
+	assert.Empty(t, byModel["gpt-4o"])
 }
 
 func TestPricingNativeChannelEndpointTypesUnchanged(t *testing.T) {
@@ -247,7 +246,7 @@ func TestInitChannelCacheInvalidatesStartupPricingBuiltBeforeChannelCache(t *tes
 	insertPricingEndpointAbility(t, 302, "gemini-3.5-flash")
 
 	staleByModel := pricingEndpointTypesFromPricing(GetPricing())
-	require.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAI}, staleByModel["gemini-3.5-flash"])
+	require.Empty(t, staleByModel["gemini-3.5-flash"])
 
 	InitChannelCache()
 
@@ -291,4 +290,29 @@ func TestCacheUpdateChannelSyncsAdvancedCustomConfig(t *testing.T) {
 	CacheUpdateChannel(channel)
 
 	assert.Nil(t, channel2advancedCustomConfig[401])
+}
+
+func TestEndpointIntersectionTracksEnabledChannelsAndCallerGroups(t *testing.T) {
+	resetPricingEndpointTestTables(t)
+	const name = "fixture-pooled-model"
+	insertPricingEndpointChannel(t, 401, constant.ChannelTypeDeepSeek, dto.ChannelOtherSettings{})
+	insertPricingEndpointChannel(t, 402, constant.ChannelTypeOpenAI, dto.ChannelOtherSettings{})
+	insertPricingEndpointChannel(t, 403, constant.ChannelTypeCodex, dto.ChannelOtherSettings{})
+	for _, id := range []int{401, 402} {
+		insertPricingEndpointAbility(t, id, name)
+	}
+	require.NoError(t, DB.Create(&Ability{Group: "premium", Model: name, ChannelId: 401, Enabled: true}).Error)
+	require.NoError(t, DB.Create(&Ability{Group: "isolated", Model: name, ChannelId: 403, Enabled: true}).Error)
+	InitChannelCache()
+	chat := []constant.EndpointType{constant.EndpointTypeOpenAI}
+	assert.Equal(t, chat, GetModelSupportEndpointTypes(name, "default"))
+	assert.Contains(t, GetModelSupportEndpointTypes(name, "premium"), constant.EndpointTypeAnthropic)
+	assert.Empty(t, GetModelSupportEndpointTypes(name, "default", "isolated"))
+	assert.True(t, PooledModelAcceptsEndpoint(name, []string{"default"}, constant.EndpointTypeOpenAI))
+	assert.False(t, PooledModelAcceptsEndpoint(name, []string{"default"}, constant.EndpointTypeAnthropic))
+	assert.False(t, PooledModelAcceptsEndpoint(name+"@effort:high", []string{"default"}, constant.EndpointTypeOpenAIResponse))
+	assert.False(t, PooledModelAcceptsEndpoint(name, []string{"default", "isolated"}, constant.EndpointTypeOpenAI))
+	require.NoError(t, DB.Model(&Channel{}).Where("id = ?", 402).Update("status", common.ChannelStatusManuallyDisabled).Error)
+	InitChannelCache()
+	assert.Contains(t, GetModelSupportEndpointTypes(name, "default"), constant.EndpointTypeAnthropic)
 }

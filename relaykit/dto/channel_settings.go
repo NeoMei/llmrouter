@@ -347,7 +347,7 @@ func (c *AdvancedCustomConfig) SupportedEndpointTypesForModel(model string) []ty
 		if !matchAdvancedCustomRouteModel(route.Models, model) {
 			continue
 		}
-		endpointType, ok := advancedCustomEndpointTypeFromIncomingPath(strings.TrimSpace(route.IncomingPath))
+		endpointType, ok := EndpointTypeFromIncomingPath(strings.TrimSpace(route.IncomingPath))
 		if !ok {
 			continue
 		}
@@ -360,7 +360,8 @@ func (c *AdvancedCustomConfig) SupportedEndpointTypesForModel(model string) []ty
 	return endpoints
 }
 
-func advancedCustomEndpointTypeFromIncomingPath(incomingPath string) (types.EndpointType, bool) {
+// EndpointTypeFromIncomingPath identifies the client protocol for a configured relay path.
+func EndpointTypeFromIncomingPath(incomingPath string) (types.EndpointType, bool) {
 	switch incomingPath {
 	case advancedCustomEndpointPathOpenAIChat:
 		return types.EndpointTypeOpenAI, true

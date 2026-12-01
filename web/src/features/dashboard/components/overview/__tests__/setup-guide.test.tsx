@@ -127,6 +127,20 @@ describe('overview setup guide', () => {
     expect(panel).not.toBeVisible()
   })
 
+  it('omits a disabled playground from the steps and progress total', async () => {
+    client.setQueryData(['status'], {
+      SidebarModulesAdmin: JSON.stringify({ chat: { playground: false } }),
+    })
+    useAuthStore
+      .getState()
+      .auth.setUser({ id: 1, username: 'new-user', role: 1 })
+    await renderOverview()
+    const hide = await screen.findByRole('button', { name: 'Hide setup guide' })
+    expect(screen.queryByText('Send a request')).not.toBeInTheDocument()
+    await userEvent.click(hide)
+    expect(await screen.findByText('Setup progress: 1/2')).toBeVisible()
+  })
+
   it('toggles the completed guide with the keyboard and restores focus after hiding it', async () => {
     const user = userEvent.setup()
     await renderOverview()

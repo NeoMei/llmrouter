@@ -315,6 +315,36 @@ func TestBuildTestLogOtherInjectsTieredInfo(t *testing.T) {
 	require.NotEmpty(t, fields["expr_b64"])
 }
 
+func TestSeedreamChannelListTest(t *testing.T) {
+	const modelName = "doubao-seedream-5-5-261028"
+	db := setupModelListControllerTestDB(t)
+	user := model.User{Username: "channel-tester", Group: "default"}
+	user.SetSetting(dto.UserSetting{AcceptUnsetRatioModel: true})
+	require.NoError(t, db.Create(&user).Error)
+	require.NoError(t, db.AutoMigrate(&model.Log{}))
+	service.InitHttpClient()
+
+	var requests atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		assert.Equal(t, http.MethodPost, r.Method)
+		assert.Equal(t, "/api/v3/images/generations", r.URL.Path)
+		var body map[string]any
+		assert.NoError(t, common.DecodeJson(r.Body, &body))
+		assert.Equal(t, modelName, body["model"])
+		assert.NotEmpty(t, body["prompt"])
+		assert.NotContains(t, body, "messages")
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":[{"url":"https://example.test/cat.png"}],"usage":{"generated_images":1,"total_tokens":12}}`)
+	}))
+	defer upstream.Close()
+
+	channel := &model.Channel{Type: constant.ChannelTypeVolcEngine, Key: "test", Models: modelName, BaseURL: &upstream.URL}
+	result := testChannel(context.Background(), channel, user.Id, "", "", false)
+	require.NoError(t, result.localErr)
+	assert.EqualValues(t, 1, requests.Load())
+}
+
 func TestResolveChannelTestUserIDUsesRequestUser(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	ctx, _ := gin.CreateTestContext(httptest.NewRecorder())

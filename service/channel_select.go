@@ -1,6 +1,8 @@
 package service
 
 import (
+	"strings"
+
 	"errors"
 	"fmt"
 	"net/http"
@@ -12,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/pkg/jsplugin"
+	kitdto "github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/gin-gonic/gin"
 )
@@ -295,6 +298,31 @@ type ChannelSelectError struct {
 	NoAvailableChannel bool
 }
 
+// Alias paths use the same client protocol as the corresponding public endpoint.
+func inferenceEndpoint(path string) (constant.EndpointType, bool) {
+	switch path {
+	case "/pg/chat/completions", "/v1/completions":
+		return constant.EndpointTypeOpenAI, true
+	case "/v1/messages/count_tokens":
+		return constant.EndpointTypeAnthropic, true
+	case "/v1/videos":
+		return constant.EndpointTypeOpenAIVideo, true
+	}
+	if strings.HasPrefix(path, "/v1/engines/") && strings.HasSuffix(path, "/embeddings") {
+		return constant.EndpointTypeEmbeddings, true
+	}
+	if strings.HasPrefix(path, "/v1/models/") {
+		path = "/v1beta/models/" + strings.TrimPrefix(path, "/v1/models/")
+	}
+	switch path {
+	case "/v1/audio/transcriptions", "/v1/audio/translations", "/v1/audio/speech", "/v1/edits", "/v1/moderations", "/v1/realtime", "/v1/images/edits":
+		// These protocols have no channel capability declaration in rc.52.
+		// A pool cannot guarantee them; dedicated routes retain native dispatch.
+		return constant.EndpointType(path), true
+	}
+	return kitdto.EndpointTypeFromIncomingPath(path)
+}
+
 // SelectChannelForRequest resolves the channel for one attempt with the rules
 // shared by the HTTP distributor and the Responses WebSocket relay: a pinned
 // channel wins, then session affinity (first attempt only), then a random
@@ -325,6 +353,20 @@ func SelectChannelForRequest(c *gin.Context, modelName string, retry *RetryParam
 			}
 		}
 		return channel, "", nil
+	}
+
+	if endpoint, known := inferenceEndpoint(retry.RequestPath); known && modelName != "" {
+		groups := []string{retry.TokenGroup}
+		if retry.TokenGroup == "auto" {
+			groups = GetRequestAutoGroups(c, common.GetContextKeyString(c, constant.ContextKeyUserGroup))
+		}
+		if !model.PooledModelAcceptsEndpoint(modelName, groups, endpoint) {
+			return nil, "", &ChannelSelectError{
+				StatusCode: http.StatusBadRequest, Code: types.ErrorCodeInvalidRequest,
+				MessageID: i18n.MsgDistributorEndpointNotShared,
+				Params:    map[string]any{"Model": modelName, "Endpoint": endpoint},
+			}
+		}
 	}
 
 	usingGroup := retry.TokenGroup

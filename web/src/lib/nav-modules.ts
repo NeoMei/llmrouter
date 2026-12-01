@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { QueryClient } from '@tanstack/react-query'
+import { redirect } from '@tanstack/react-router'
 
 import { readCachedStatus, statusQueryOptions } from '@/lib/status-query'
 
@@ -95,7 +96,7 @@ function parseAccess(raw: unknown, fallback: ModuleAccess): ModuleAccess {
   return { ...fallback }
 }
 
-function parseHeaderNavRecord(raw: unknown): Record<string, unknown> | null {
+function parseNavRecord(raw: unknown): Record<string, unknown> | null {
   if (!raw || String(raw).trim() === '') return null
   if (raw && typeof raw === 'object') return raw as Record<string, unknown>
 
@@ -108,7 +109,7 @@ function parseHeaderNavRecord(raw: unknown): Record<string, unknown> | null {
 
 export function parseHeaderNavModules(raw: unknown): HeaderNavModules {
   const result = cloneHeaderNavDefaults()
-  const parsed = parseHeaderNavRecord(raw)
+  const parsed = parseNavRecord(raw)
   if (!parsed) return result
 
   Object.entries(parsed).forEach(([key, value]) => {
@@ -193,33 +194,19 @@ export async function getModuleAccessForGuard(
   }
 }
 
-/**
- * Whether an admin sidebar entry is enabled by `SidebarModulesAdmin`.
- *
- * Fails open: an absent, blank, or unparsable configuration keeps every module
- * visible, so a status read that has not landed yet cannot blank the sidebar.
- */
-export function isSidebarModuleEnabled(
-  section: string,
-  module: string
-): boolean {
-  const status = readCachedStatus()
-  if (!status) return true
+/** Await the shared site status before mounting a chat page or loading a key. */
+export async function requireChatModule(
+  queryClient: QueryClient,
+  module: 'chat' | 'playground'
+): Promise<void> {
+  const status = await queryClient
+    .fetchQuery(statusQueryOptions)
+    .catch(() => null)
+  const config = parseNavRecord(
+    parseNavRecord(status?.SidebarModulesAdmin)?.chat
+  )
 
-  const raw = status.SidebarModulesAdmin
-  if (!raw || String(raw).trim() === '') return true
-
-  try {
-    const parsed = JSON.parse(String(raw)) as Record<
-      string,
-      Record<string, boolean>
-    >
-    const sectionConfig = parsed[section]
-    if (!sectionConfig) return true
-    if (sectionConfig.enabled === false) return false
-    if (sectionConfig[module] === false) return false
-    return true
-  } catch {
-    return true
+  if (!status || config?.enabled === false || config?.[module] === false) {
+    throw redirect({ to: '/dashboard', replace: true })
   }
 }

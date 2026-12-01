@@ -26,8 +26,10 @@ import { useActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
 import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
 import { resolveChatUrl } from '@/features/chat/lib/chat-links'
 import { handleServerError } from '@/lib/handle-server-error'
+import { requireChatModule } from '@/lib/nav-modules'
 
 export const Route = createFileRoute('/_authenticated/chat2link')({
+  beforeLoad: ({ context }) => requireChatModule(context.queryClient, 'chat'),
   component: Chat2LinkPage,
 })
 

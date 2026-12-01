@@ -33,6 +33,7 @@ func filterPricingByUsableGroups(pricing []model.Pricing, usableGroup map[string
 		}
 		if len(groups) > 0 {
 			item.EnableGroup = groups
+			item.SupportedEndpointTypes = item.VisibleEndpointTypes(groups)
 			filtered = append(filtered, item)
 		}
 	}

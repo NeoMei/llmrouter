@@ -51,6 +51,7 @@ import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { fetchTokenKey, getApiKeys } from '@/features/keys/api'
 import type { ApiKey } from '@/features/keys/types'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
+import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { getUserModels } from '@/lib/api'
 import { handleServerError } from '@/lib/handle-server-error'
 import { MOTION_TRANSITION } from '@/lib/motion'
@@ -504,8 +505,9 @@ export function OverviewDashboard() {
     [apiKeysQuery.data]
   )
 
-  const startSteps = useMemo<StartStep[]>(
-    () => [
+  const playgroundVisible = useIsSidebarModuleVisible('/playground')
+  const startSteps = useMemo<StartStep[]>(() => {
+    const steps: StartStep[] = [
       {
         title: t('Create API Key'),
         description: t('Create a key for your app or service'),
@@ -520,16 +522,18 @@ export function OverviewDashboard() {
         icon: CreditCard,
         completed: remainQuota > 0 || usedQuota > 0,
       },
-      {
+    ]
+    if (playgroundVisible) {
+      steps.push({
         title: t('Send a request'),
         description: t('Verify routing with Playground or your client'),
         to: '/playground',
         icon: TerminalSquare,
         completed: requestCount > 0,
-      },
-    ],
-    [preferredKey, remainQuota, requestCount, t, usedQuota]
-  )
+      })
+    }
+    return steps
+  }, [playgroundVisible, preferredKey, remainQuota, requestCount, t, usedQuota])
 
   const quickActions = useMemo<QuickAction[]>(
     () => [

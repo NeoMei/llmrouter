@@ -668,6 +668,58 @@ export function parseTaskResult() { return {}; }
 				require.True(t, detail.Success)
 				assert.Equal(t, model.ModelSquarePartial, detail.Data.SquareState)
 			})
+			t.Run("flash_catalog_aliases", func(t *testing.T) {
+				const canonical = "deepseek-flash"
+				const economy = "deepseek-v4-1-flash-economy-261017"
+				const pro = "deepseek-v4-pro"
+				aliases := []string{"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", economy}
+				channel := model.Channel{Name: "Flash listing", Key: "fixture", Type: 1, Status: common.ChannelStatusEnabled, Group: "default", Models: strings.Join(append([]string{canonical, pro}, aliases...), ",")}
+				require.NoError(t, channel.Insert())
+				t.Cleanup(func() {
+					require.NoError(t, db.Where("channel_id = ?", channel.Id).Delete(&model.Ability{}).Error)
+					require.NoError(t, db.Delete(&channel).Error)
+					require.NoError(t, db.Unscoped().Where("model_name IN ?", []string{canonical, aliases[0]}).Delete(&model.Model{}).Error)
+					model.RefreshPricing()
+				})
+				search := func(query string, count int) []model.Model {
+					t.Helper()
+					var response struct {
+						Success bool
+						Data    struct {
+							Items []model.Model
+							Total int
+						}
+					}
+					modelManagementRequest(t, SearchModelsMeta, "GET", "/api/models/search?include_channel_models=true&"+query, nil, &response)
+					require.True(t, response.Success)
+					require.Equal(t, count, response.Data.Total)
+					return response.Data.Items
+				}
+				for _, alias := range aliases {
+					row := search("keyword="+alias, 1)[0]
+					require.Equal(t, canonical, row.ModelName)
+					require.Equal(t, "DeepSeek V4.1 Flash", row.DisplayName)
+					require.Equal(t, aliases, row.CompatibilityIDs)
+				}
+				require.Empty(t, search("keyword="+aliases[2]+"&p=2&page_size=1", 1))
+				require.Equal(t, canonical, search("keyword=DeepSeek%20V4.1%20Flash", 1)[0].ModelName)
+				require.Equal(t, canonical, search("keyword=DeepSeek%20V4.1%20Flash%20Economy", 1)[0].ModelName)
+				require.Equal(t, canonical, search("keyword=economy", 1)[0].ModelName)
+				require.Equal(t, pro, search("keyword="+pro, 1)[0].ModelName)
+				require.Len(t, search("keyword=deepseek&square_state=visible", 2), 2)
+				meta := model.Model{ModelName: canonical, Status: 1}
+				require.NoError(t, meta.Insert())
+				require.Equal(t, meta.Id, search("keyword="+aliases[0]+"&status=enabled", 1)[0].Id)
+				require.Empty(t, search("keyword="+aliases[0]+"&status=disabled", 0))
+				// Explicit operator policy remains directly editable.
+				override := model.Model{ModelName: aliases[0], Status: 0}
+				require.NoError(t, override.Insert())
+				require.Equal(t, override.Id, search("keyword="+aliases[0], 1)[0].Id)
+				require.Equal(t, aliases[1:], search("keyword="+canonical, 1)[0].CompatibilityIDs)
+				require.NoError(t, db.Model(&channel).Update("models", aliases[2]+","+economy).Error)
+				require.Equal(t, aliases[2], search("keyword="+aliases[2], 1)[0].ModelName)
+				require.Equal(t, economy, search("keyword=DeepSeek%20V4.1%20Flash%20Economy", 1)[0].ModelName)
+			})
 			t.Run("channel_model_listing", func(t *testing.T) {
 				exact := model.Model{ModelName: "listing-exact", Status: 1, SyncOfficial: 1}
 				catalog := model.Model{ModelName: "listing-catalog", Status: 1}

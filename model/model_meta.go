@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -51,6 +52,9 @@ type Model struct {
 	EnableGroups  []string       `json:"enable_groups,omitempty" gorm:"-"`
 	QuotaTypes    []int          `json:"quota_types,omitempty" gorm:"-"`
 	NameRule      int            `json:"name_rule" gorm:"default:0"`
+
+	DisplayName      string   `json:"display_name,omitempty" gorm:"-"`
+	CompatibilityIDs []string `json:"compatibility_ids,omitempty" gorm:"-"`
 
 	MatchedModels []string `json:"matched_models,omitempty" gorm:"-"`
 	MatchedCount  int      `json:"matched_count,omitempty" gorm:"-"`
@@ -187,36 +191,90 @@ func GetConfiguredModelChannels() (map[string][]int, error) {
 	return configured, nil
 }
 
+const flashCatalogID = "deepseek-flash"
+
+const flashEconomyID = "deepseek-v4-1-flash-economy-261017"
+
+var flashCompatibilityIDs = []string{
+	"deepseek-v4-1-flash-261017",
+	"deepseek-v4.1-flash-1017",
+	"vanchin/deepseek-v4.1-flash-1017",
+	flashEconomyID,
+}
+
+var flashCatalogLabels = map[string]string{
+	flashCatalogID: "DeepSeek V4.1 Flash",
+	flashEconomyID: "DeepSeek V4.1 Flash Economy",
+}
+
 // SearchModelsWithChannels augments metadata with concrete configured names.
 // Synthetic rows never persist and never affect the public pricing catalog.
 func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offset, limit int) ([]*Model, int64, error) {
-	records, _, err := SearchModels(keyword, vendor, status, syncOfficial, 0, -1)
+	configured, err := GetConfiguredModelChannels()
+	if err != nil {
+		return nil, 0, err
+	}
+	var exactNames []string
+	if err := DB.Model(&Model{}).Where("name_rule = ?", NameRuleExact).Pluck("model_name", &exactNames).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// A compatibility ID with its own metadata must remain editable. Fold
+	// channel-only names only while the canonical route is configured.
+	_, hasFlashRoute := configured[flashCatalogID]
+	for _, name := range exactNames {
+		delete(configured, name)
+	}
+	var aliases []string
+	if hasFlashRoute {
+		for _, alias := range flashCompatibilityIDs {
+			if _, ok := configured[alias]; ok {
+				aliases = append(aliases, alias)
+				delete(configured, alias)
+			}
+		}
+	}
+	term := strings.ToLower(keyword)
+	var extraNames []string
+	for name, label := range flashCatalogLabels {
+		if strings.Contains(strings.ToLower(label), term) {
+			if slices.Contains(aliases, name) {
+				extraNames = append(extraNames, flashCatalogID)
+			} else {
+				extraNames = append(extraNames, name)
+			}
+		}
+	}
+	for _, alias := range aliases {
+		if strings.Contains(alias, term) {
+			extraNames = append(extraNames, flashCatalogID)
+			break
+		}
+	}
+	records, _, err := searchModels(keyword, vendor, status, syncOfficial, 0, -1, extraNames)
 	if err != nil {
 		return nil, 0, err
 	}
 	_, filterStatus := parseModelStatusFilter(status)
 	_, filterSync := parseModelSyncFilter(syncOfficial)
 	if !filterStatus && !filterSync && (vendor == "" || vendor == "0") {
-		configured, err := GetConfiguredModelChannels()
-		if err != nil {
-			return nil, 0, err
-		}
-		var exactNames []string
-		if err := DB.Model(&Model{}).Where("name_rule = ?", NameRuleExact).Pluck("model_name", &exactNames).Error; err != nil {
-			return nil, 0, err
-		}
-		for _, name := range exactNames {
-			delete(configured, name)
-		}
 		names := make([]string, 0, len(configured))
 		for name := range configured {
-			if keyword == "" || strings.Contains(strings.ToLower(name), strings.ToLower(keyword)) {
+			if strings.Contains(strings.ToLower(name), term) || slices.Contains(extraNames, name) {
 				names = append(names, name)
 			}
 		}
 		sort.Strings(names)
 		for _, name := range names {
 			records = append(records, &Model{ModelName: name, NameRule: NameRuleExact})
+		}
+	}
+	for _, row := range records {
+		if row.NameRule == NameRuleExact {
+			row.DisplayName = flashCatalogLabels[row.ModelName]
+			if row.ModelName == flashCatalogID {
+				row.CompatibilityIDs = aliases
+			}
 		}
 	}
 	total := len(records)
@@ -484,11 +542,19 @@ func GetPreferredModelOwnerChannelTypes(modelNames []string, groups []string) (m
 }
 
 func SearchModels(keyword string, vendor string, status string, syncOfficial string, offset int, limit int) ([]*Model, int64, error) {
+	return searchModels(keyword, vendor, status, syncOfficial, offset, limit, nil)
+}
+
+func searchModels(keyword, vendor, status, syncOfficial string, offset, limit int, extraNames []string) ([]*Model, int64, error) {
 	var models []*Model
 	db := DB.Model(&Model{})
 	if keyword != "" {
 		like := "%" + keyword + "%"
-		db = db.Where("model_name LIKE ? OR description LIKE ? OR tags LIKE ?", like, like, like)
+		match := DB.Where("model_name LIKE ? OR description LIKE ? OR tags LIKE ?", like, like, like)
+		if len(extraNames) > 0 {
+			match = match.Or("name_rule = ? AND model_name IN ?", NameRuleExact, extraNames)
+		}
+		db = db.Where(match)
 	}
 	if vendor != "" {
 		if vid, err := strconv.Atoi(vendor); err == nil {

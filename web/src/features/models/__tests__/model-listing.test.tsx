@@ -209,6 +209,25 @@ afterEach(async () => {
   await i18n.changeLanguage('en')
 })
 
+it('shows the model edition and exposes its configured compatibility IDs', async () => {
+  const user = userEvent.setup()
+  const alias = 'deepseek-v4-1-flash-261017'
+  await renderList([
+    metadata,
+    {
+      ...channel,
+      model_name: 'deepseek-flash',
+      display_name: 'DeepSeek V4.1 Flash',
+      compatibility_ids: [alias],
+    },
+  ])
+  const title = screen.getByRole('button', { name: 'DeepSeek V4.1 Flash' })
+  const row = within(title.closest('tr')!)
+  expect(row.getByText('deepseek-flash')).toBeVisible()
+  await user.click(row.getByText('Compatibility IDs (1)'))
+  expect(row.getByText(alias)).toBeVisible()
+})
+
 it('requests channel models and distinguishes catalog policy from availability using compact labels', async () => {
   const { get } = await renderList()
   expect(get).toHaveBeenCalledWith('/api/models/', {

@@ -37,6 +37,8 @@ export type ModelSquareState = 'visible' | 'unavailable' | 'hidden' | 'partial'
 
 export interface Model {
   square_state?: ModelSquareState
+  display_name?: string
+  compatibility_ids?: string[]
   has_metadata?: boolean
   configured_channel_count?: number
   id: number

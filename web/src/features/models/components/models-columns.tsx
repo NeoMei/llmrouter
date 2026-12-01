@@ -120,13 +120,37 @@ export function useModelsColumns(
                       setOpen('update-model')
                     }}
                   >
-                    <span className='truncate'>{model.model_name}</span>
+                    <span className='truncate'>
+                      {model.display_name || model.model_name}
+                    </span>
                   </Button>
                   <CopyButton
                     value={model.model_name}
                     className='size-6 shrink-0'
                   />
                 </div>
+                {model.display_name && (
+                  <div
+                    className='text-muted-foreground truncate font-mono text-xs'
+                    title={model.model_name}
+                  >
+                    {model.model_name}
+                  </div>
+                )}
+                {!!model.compatibility_ids?.length && (
+                  <details className='text-muted-foreground mt-1 text-xs'>
+                    <summary className='cursor-pointer'>
+                      {t('Compatibility IDs')} ({model.compatibility_ids.length}
+                      )
+                    </summary>
+                    {model.compatibility_ids.map((id) => (
+                      <div key={id} className='flex items-center gap-1'>
+                        <code className='break-all'>{id}</code>
+                        <CopyButton value={id} className='size-6' />
+                      </div>
+                    ))}
+                  </details>
+                )}
                 <div className='text-muted-foreground mt-1 flex min-w-0 items-center gap-2 text-xs'>
                   <span className='truncate' title={vendor?.name}>
                     {model.id > 0

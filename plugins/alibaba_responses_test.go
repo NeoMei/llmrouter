@@ -43,7 +43,7 @@ func TestAlibabaResponsesProtocol(t *testing.T) {
 	})
 
 	t.Run("selects image and video usage profiles for every declared model", func(t *testing.T) {
-		require.Len(t, plugin.Meta.UsageProfiles, 9)
+		require.Len(t, plugin.Meta.UsageProfiles, 10)
 		covered := make(map[string]bool)
 		for _, profile := range plugin.Meta.UsageProfiles {
 			for _, name := range profile.Models {
@@ -66,6 +66,8 @@ func TestAlibabaResponsesProtocol(t *testing.T) {
 				assert.Equal(t, "boolean", schema["prompt_extend"].Type, name)
 			case isImage:
 				assert.Equal(t, map[string]jsplugin.UsageFieldSchema{"image_count": plugin.Meta.UsageSchema["image_count"]}, schema, name)
+			case name == "wan3.0-video-prime":
+				assert.ElementsMatch(t, []string{"seconds", "resolution", "served_model"}, keysOf(schema), name)
 			case name == "wan2.6-i2v-flash":
 				assert.ElementsMatch(t, []string{"seconds", "resolution", "audio"}, keysOf(schema), name)
 				assert.Equal(t, plugin.Meta.UsageSchema["seconds"], schema["seconds"], name)
@@ -400,6 +402,9 @@ func TestAlibabaWanModelCapabilities(t *testing.T) {
 			schema, _ := plugin.Meta.UsageForModel(tc.model)
 			assert.Equal(t, tc.allowed, schema["resolution"].Enum)
 			wantFacts := map[string]any{"seconds": tc.seconds, "resolution": tc.resolution}
+			if tc.model == "wan3.0-video-prime" {
+				wantFacts["served_model"] = tc.model
+			}
 			if tc.model == "wan2.6-i2v-flash" {
 				wantFacts["audio"] = true // priced separately for silent output; defaults to audio
 			}

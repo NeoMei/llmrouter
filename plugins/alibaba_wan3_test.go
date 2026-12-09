@@ -132,6 +132,22 @@ func TestAlibabaWan3(t *testing.T) {
 		assert.NotContains(t, input, "img_url")
 	})
 
+	t.Run("Prime reserves the requested model and settles on the served model", func(t *testing.T) {
+		const prime = "wan3.0-video-prime"
+		schema, _ := plugin.Meta.UsageForModel(prime)
+		require.ElementsMatch(t, []string{prime, "wan3.0-video"}, schema["served_model"].Enum)
+		ctx := submitCtx(prime, prime, map[string]any{"model": prime, "prompt": "a cat", "seconds": 2})
+		estimate, err := plugin.Engine.Call(t.Context(), "extractUsage", ctx)
+		require.NoError(t, err)
+		assert.Equal(t, prime, roundTrip(t, estimate)["served_model"])
+		for _, served := range []string{prime, "wan3.0-video"} {
+			usage := map[string]any{"served_model": served, "input_video_duration": 1, "output_video_duration": 2}
+			actual, err := plugin.Engine.Call(t.Context(), "extractUsageOnComplete", ctx, map[string]any{}, map[string]any{"usage": usage})
+			require.NoError(t, err)
+			assert.Equal(t, map[string]any{"seconds": float64(3), "served_model": served}, roundTrip(t, actual))
+		}
+	})
+
 	t.Run("completion facts read the wan3.0 usage block", func(t *testing.T) {
 		value, callErr := plugin.Engine.Call(t.Context(), "extractUsageOnComplete", map[string]any{}, map[string]any{}, map[string]any{
 			"output": map[string]any{"task_status": "SUCCEEDED", "video_url": "https://upstream.example/v.mp4"},

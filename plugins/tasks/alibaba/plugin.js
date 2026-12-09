@@ -202,10 +202,17 @@ function wanVideoUsageProfiles() {
     const key = modelKey(model);
     const resolutions = WAN_MODELS[key].resolutions;
     const audio = WAN_AUDIO_VIDEO_MODELS.includes(key);
-    const shape = resolutions.join("/") + (audio ? "+audio" : "");
+    const prime = key === "wan3.0-video-prime";
+    const shape = resolutions.join("/") + (audio ? "+audio" : "") + (prime ? "+served_model" : "");
     let profile = profiles.find((entry) => entry.shape === shape);
     if (!profile) {
       profile = { shape: shape, models: [], schema: wanVideoUsageSchema(resolutions, audio) };
+      if (prime) {
+        profile.schema.served_model = {
+          enum: ["wan3.0-video-prime", "wan3.0-video"],
+          description: { en: "Model that served the video", zh: "实际生成视频的模型" },
+        };
+      }
       profiles.push(profile);
     }
     profile.models.push(model);
@@ -222,7 +229,7 @@ export const meta = {
     en: "Alibaba Cloud Bailian image and video generation (Wan, Qwen-Image, Z-Image)",
     zh: "阿里云百炼图片与视频生成（万相、千问图像、Z-Image）",
   },
-  version: "1.5.0",
+  version: "1.5.1-wanliu.1",
   author: { name: "QuantumNous" },
   channelTypes: [17],
   // Literal metadata also supports the dashboard's static script preview.
@@ -1208,6 +1215,7 @@ export function extractUsage(ctx) {
   }
   const resolution = body.parameters.size ? videoSize(body.parameters.size).resolution : body.parameters.resolution;
   const facts = { seconds: seconds, resolution: resolution };
+  if (modelKey(body.model) === "wan3.0-video-prime") facts.served_model = "wan3.0-video-prime";
   if (WAN_AUDIO_VIDEO_MODELS.includes(modelKey(body.model))) facts.audio = body.parameters.audio !== false;
   return facts;
 }
@@ -1229,6 +1237,7 @@ export function extractUsageOnComplete(task, taskResult, body) {
   const facts = {};
   const model = modelKey(task && (task.upstreamModel || task.model));
   if (model === "wan3.0-video" || model === "wan3.0-video-prime" || (!model && usage.input_video_duration != null)) {
+    if (model === "wan3.0-video-prime" && usage.served_model != null) facts.served_model = usage.served_model;
     const inputSeconds = usage.input_video_duration;
     const outputSeconds = usage.output_video_duration ?? usage.duration;
     // Partial Wan3 statistics cannot establish the total billable duration.

@@ -46,3 +46,26 @@ func TestOrderCandidatesByWeightPreservesPriorityBandsAndDistributesWeights(t *t
 	OrderCandidatesByWeight(items, func(v target) int { return v.priority }, func(v target) int { return v.weight }, "call-7")
 	assert.Equal(t, 1, items[0].id)
 }
+
+func TestOrderCandidatesByWeightPreservesGroupBands(t *testing.T) {
+	type target struct {
+		id       int
+		priority int
+		group    string
+		weight   int
+	}
+	type band struct {
+		priority int
+		group    string
+	}
+	base := []target{
+		{id: 1, priority: 0, group: "cheap", weight: 1},
+		{id: 2, priority: 0, group: "higher", weight: 9},
+	}
+	for _, seed := range []string{"", "req-1", "req-2", "req-3", "call-1", "call-7"} {
+		items := append([]target(nil), base...)
+		OrderCandidatesByWeight(items, func(v target) band { return band{v.priority, v.group} }, func(v target) int { return v.weight }, seed)
+		assert.Equal(t, "cheap", items[0].group)
+		assert.Equal(t, "higher", items[1].group)
+	}
+}

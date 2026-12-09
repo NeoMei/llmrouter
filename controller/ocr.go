@@ -484,9 +484,15 @@ func (h *OCRHandler) candidates(c *gin.Context, name string) ([]modelcatalog.Res
 			if session.ProductCredit() {
 				seed = session.CallID()
 			}
+			type ocrWeightBand struct {
+				priority int
+				group    string
+			}
 			modelcatalog.OrderCandidatesByWeight(
 				candidates,
-				func(candidate modelcatalog.ResolvedModel) int { return candidate.Priority },
+				func(candidate modelcatalog.ResolvedModel) ocrWeightBand {
+					return ocrWeightBand{priority: candidate.Priority, group: candidate.SelectedGroup}
+				},
 				func(candidate modelcatalog.ResolvedModel) int {
 					if !slices.Contains(candidate.PreferredWires, modelcatalog.WirePaddleOCR) {
 						return 0

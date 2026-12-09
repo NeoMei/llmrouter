@@ -621,7 +621,33 @@ func getChannel(c *gin.Context, info *relaycommon.RelayInfo, retryParam *service
 		info.PriceData.GroupRatioInfo = helper.HandleGroupRatio(c, info)
 		return channel, nil
 	}
+	var savedAutoGroupIndex, savedAutoGroupRetryIndex any
+	var hasAutoGroupIndex, hasAutoGroupRetryIndex bool
+	savedRetry := retryParam.GetRetry()
+	if len(retryParam.ExcludedChannels) > 0 {
+		savedAutoGroupIndex, hasAutoGroupIndex = common.GetContextKey(c, constant.ContextKeyAutoGroupIndex)
+		savedAutoGroupRetryIndex, hasAutoGroupRetryIndex = common.GetContextKey(c, constant.ContextKeyAutoGroupRetryIndex)
+	}
 	channel, selectGroup, err := service.CacheGetRandomSatisfiedChannel(retryParam)
+	if err == nil && channel == nil && len(retryParam.ExcludedChannels) > 0 {
+		// All eligible channels have already been attempted on this request.
+		// Reset exclusion and auto-group cursor so single-channel groups (or
+		// exhausted multi-channel pools with retry budget remaining) can still
+		// retry transient upstream errors while enforcing capability/cooldown checks.
+		if hasAutoGroupIndex {
+			common.SetContextKey(c, constant.ContextKeyAutoGroupIndex, savedAutoGroupIndex)
+		} else if c.Keys != nil {
+			delete(c.Keys, string(constant.ContextKeyAutoGroupIndex))
+		}
+		if hasAutoGroupRetryIndex {
+			common.SetContextKey(c, constant.ContextKeyAutoGroupRetryIndex, savedAutoGroupRetryIndex)
+		} else if c.Keys != nil {
+			delete(c.Keys, string(constant.ContextKeyAutoGroupRetryIndex))
+		}
+		retryParam.SetRetry(savedRetry)
+		retryParam.ExcludedChannels = map[int]bool{}
+		channel, selectGroup, err = service.CacheGetRandomSatisfiedChannel(retryParam)
+	}
 
 	if err != nil {
 		return nil, types.NewError(fmt.Errorf("获取分组 %s 下模型 %s 的可用渠道失败（retry）: %s", selectGroup, info.ResolvedModelNameOrOrigin(), err.Error()), types.ErrorCodeGetChannelFailed, types.ErrOptionWithSkipRetry())
@@ -1634,9 +1660,15 @@ func resolveClientModelRoute(c *gin.Context, relayInfo *relaycommon.RelayInfo, e
 		if relayInfo.PlatformBilling.ProductCredit() {
 			seed = relayInfo.PlatformBilling.CallID()
 		}
+		type routeWeightBand struct {
+			priority int
+			group    string
+		}
 		modelcatalog.OrderCandidatesByWeight(
 			relayInfo.RouteCandidates,
-			func(candidate relaycommon.RouteCandidate) int { return candidate.Priority },
+			func(candidate relaycommon.RouteCandidate) routeWeightBand {
+				return routeWeightBand{priority: candidate.Priority, group: candidate.SelectedGroup}
+			},
 			func(candidate relaycommon.RouteCandidate) int { return candidate.Weight },
 			seed,
 		)

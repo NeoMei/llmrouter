@@ -34,10 +34,11 @@ func WeightedTargetIndex(weights []int, callID string) int {
 	return 0
 }
 
-// OrderCandidatesByWeight reorders each priority band in items using weighted
-// selection without replacement. Items must already be grouped/sorted by
-// descending priority. When seed is empty, a per-call random seed is used.
-func OrderCandidatesByWeight[T any](items []T, priority func(T) int, weight func(T) int, seed string) {
+// OrderCandidatesByWeight reorders each contiguous band (e.g. same priority
+// and selected group) in items using weighted selection without replacement.
+// Items must already be grouped/sorted by band. When seed is empty, a per-call
+// random seed is used.
+func OrderCandidatesByWeight[T any, K comparable](items []T, band func(T) K, weight func(T) int, seed string) {
 	if len(items) <= 1 {
 		return
 	}
@@ -45,9 +46,9 @@ func OrderCandidatesByWeight[T any](items []T, priority func(T) int, weight func
 		seed = strconv.FormatUint(rand.Uint64(), 36)
 	}
 	for start := 0; start < len(items); {
-		bandPriority := priority(items[start])
+		bandKey := band(items[start])
 		end := start + 1
-		for end < len(items) && priority(items[end]) == bandPriority {
+		for end < len(items) && band(items[end]) == bandKey {
 			end++
 		}
 		if end-start > 1 {

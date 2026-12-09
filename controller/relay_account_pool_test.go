@@ -375,9 +375,11 @@ func TestRelayTaskAccountPoolRotatesOn429WithoutDisablingChannel(t *testing.T) {
 	savedGroups := ratio_setting.GroupRatio2JSONString()
 
 	db := setupTieredRelayBillingDB(t)
+	service.InitHttpClient()
 	require.NoError(t, db.AutoMigrate(&model.Channel{}, &model.Ability{}, &model.Task{}, &model.UpstreamAccountPool{}, &model.UpstreamAccountMember{}, &model.UpstreamAccountState{}, &model.Log{}))
 	model.DB, model.LOG_DB = db, db
 	common.SetDatabaseTypes(common.DatabaseTypeSQLite, common.DatabaseTypeSQLite)
+	model.InitDatabaseColumns()
 	common.RedisEnabled, common.BatchUpdateEnabled = false, false
 	common.MemoryCacheEnabled = false
 	common.RetryTimes, common.AutomaticDisableChannelEnabled, constant.ErrorLogEnabled = 1, true, false
@@ -464,13 +466,16 @@ func TestRelayLegacyRetryExcludesFailedSingleKeyChannel(t *testing.T) {
 	savedRatios, savedCompletion := ratio_setting.ModelRatio2JSONString(), ratio_setting.CompletionRatio2JSONString()
 
 	db := setupTieredRelayBillingDB(t)
+	service.InitHttpClient()
 	require.NoError(t, db.AutoMigrate(&model.Channel{}, &model.Ability{}, &model.UpstreamAccountPool{}, &model.UpstreamAccountMember{}, &model.UpstreamAccountState{}, &model.Log{}))
 	model.DB, model.LOG_DB = db, db
 	common.SetDatabaseTypes(common.DatabaseTypeSQLite, common.DatabaseTypeSQLite)
+	model.InitDatabaseColumns()
 	common.MemoryCacheEnabled, common.LogConsumeEnabled, common.RetryTimes = false, false, 1
 	require.NoError(t, ratio_setting.UpdateModelRatioByJSONString(`{"gpt-exclude":1}`))
 	require.NoError(t, ratio_setting.UpdateCompletionRatioByJSONString(`{"gpt-exclude":1}`))
 	t.Cleanup(func() {
+		require.Eventually(t, func() bool { return gopool.WorkerCount() == 0 }, 2*time.Second, time.Millisecond)
 		model.DB, model.LOG_DB = savedDB, savedLogDB
 		common.MemoryCacheEnabled, common.LogConsumeEnabled, common.RetryTimes = savedMemory, savedLog, savedRetry
 		common.SetDatabaseTypes(savedMain, savedLogType)
@@ -525,4 +530,67 @@ func TestRelayLegacyRetryExcludesFailedSingleKeyChannel(t *testing.T) {
 		assert.Equal(t, http.StatusOK, recorder.Code, recorder.Body.String())
 		assert.Equal(t, []string{"Bearer single-A", "Bearer single-B"}, sends)
 	}
+}
+
+func TestRelayLegacyRetryFallsBackToOnlyChannelWhenExcluded(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	savedDB, savedLogDB := model.DB, model.LOG_DB
+	savedMemory, savedLog, savedRetry := common.MemoryCacheEnabled, common.LogConsumeEnabled, common.RetryTimes
+	savedMain, savedLogType := common.MainDatabaseType(), common.LogDatabaseType()
+	savedRatios, savedCompletion := ratio_setting.ModelRatio2JSONString(), ratio_setting.CompletionRatio2JSONString()
+
+	db := setupTieredRelayBillingDB(t)
+	service.InitHttpClient()
+	require.NoError(t, db.AutoMigrate(&model.Channel{}, &model.Ability{}, &model.UpstreamAccountPool{}, &model.UpstreamAccountMember{}, &model.UpstreamAccountState{}, &model.Log{}))
+	model.DB, model.LOG_DB = db, db
+	common.SetDatabaseTypes(common.DatabaseTypeSQLite, common.DatabaseTypeSQLite)
+	model.InitDatabaseColumns()
+	common.MemoryCacheEnabled, common.LogConsumeEnabled, common.RetryTimes = false, false, 1
+	require.NoError(t, ratio_setting.UpdateModelRatioByJSONString(`{"gpt-only":1}`))
+	require.NoError(t, ratio_setting.UpdateCompletionRatioByJSONString(`{"gpt-only":1}`))
+	t.Cleanup(func() {
+		require.Eventually(t, func() bool { return gopool.WorkerCount() == 0 }, 2*time.Second, time.Millisecond)
+		model.DB, model.LOG_DB = savedDB, savedLogDB
+		common.MemoryCacheEnabled, common.LogConsumeEnabled, common.RetryTimes = savedMemory, savedLog, savedRetry
+		common.SetDatabaseTypes(savedMain, savedLogType)
+		require.NoError(t, ratio_setting.UpdateModelRatioByJSONString(savedRatios))
+		require.NoError(t, ratio_setting.UpdateCompletionRatioByJSONString(savedCompletion))
+	})
+
+	createTieredRelayWalletFixtures(t, db, 945, 946, 100000, 100000, "only-token")
+	attempts := 0
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		attempts++
+		w.Header().Set("Content-Type", "application/json")
+		if attempts == 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"error":{"message":"transient"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"id":"chatcmpl-only","object":"chat.completion","model":"gpt-only","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}],"usage":{"prompt_tokens":10,"completion_tokens":5,"total_tokens":15}}`))
+	}))
+	defer upstream.Close()
+
+	ch := model.Channel{Id: 947, Name: "only-A", Type: constant.ChannelTypeOpenAI, Key: "only-A", Models: "gpt-only", Group: "default", Status: common.ChannelStatusEnabled, BaseURL: &upstream.URL}
+	require.NoError(t, db.Create(&ch).Error)
+	require.NoError(t, db.Create(&model.Ability{ChannelId: ch.Id, Group: "default", Model: "gpt-only", Enabled: true, Priority: common.GetPointer(int64(10)), Weight: 1}).Error)
+
+	recorder := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(recorder)
+	c.Request = httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"gpt-only","messages":[{"role":"user","content":"hi"}]}`))
+	c.Request.Header.Set("Content-Type", "application/json")
+	common.SetContextKey(c, constant.ContextKeyUserId, 945)
+	common.SetContextKey(c, constant.ContextKeyTokenId, 946)
+	common.SetContextKey(c, constant.ContextKeyTokenKey, "only-token")
+	common.SetContextKey(c, constant.ContextKeyUserGroup, "default")
+	common.SetContextKey(c, constant.ContextKeyUsingGroup, "default")
+	common.SetContextKey(c, constant.ContextKeyOriginalModel, "gpt-only")
+	common.SetContextKey(c, constant.ContextKeyUserSetting, dto.UserSetting{BillingPreference: "wallet_only"})
+	c.Set("relay_mode", 1)
+	require.Nil(t, middleware.SetupContextForSelectedChannel(c, &ch, "gpt-only"))
+
+	Relay(c, types.RelayFormatOpenAI)
+	common.CleanupBodyStorage(c)
+	assert.Equal(t, http.StatusOK, recorder.Code, recorder.Body.String())
+	assert.Equal(t, 2, attempts)
 }

@@ -191,20 +191,23 @@ func GetConfiguredModelChannels() (map[string][]int, error) {
 	return configured, nil
 }
 
-const flashCatalogID = "deepseek-flash"
-
-const flashEconomyID = "deepseek-v4-1-flash-economy-261017"
-
-var flashCompatibilityIDs = []string{
-	"deepseek-v4-1-flash-261017",
-	"deepseek-v4.1-flash-1017",
-	"vanchin/deepseek-v4.1-flash-1017",
-	flashEconomyID,
-}
-
-var flashCatalogLabels = map[string]string{
-	flashCatalogID: "DeepSeek V4.1 Flash",
-	flashEconomyID: "DeepSeek V4.1 Flash Economy",
+// Only explicitly verified IDs share a catalog entry. Relay dispatch and billing
+// continue to use the requested ID (including pinned snapshots and speed tiers).
+var catalogFamilies = map[string]struct {
+	Label   string
+	Aliases []string
+}{
+	"deepseek-flash": {"DeepSeek V4.1 Flash", []string{
+		"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", "deepseek-v4-1-flash-economy-261017",
+	}},
+	"deepseek-v4-1-flash-economy-261017": {"DeepSeek V4.1 Flash Economy", nil},
+	"deepseek-v4-pro":                    {"DeepSeek V4 Pro", []string{"vanchin/deepseek-v4-pro"}},
+	"kimi-k3.1-pro":                      {"Kimi K3.1 Pro", []string{"k3.1-pro", "kimi-k3-1-pro-261024", "kimi/kimi-k3.1-pro"}},
+	"kimi-k2.7-code":                     {"Kimi K2.7 Code", []string{"kimi/kimi-k2.7-code"}},
+	"k3.1-pro-highspeed":                 {"Kimi K3.1 Pro Highspeed", nil},
+	"kimi-for-coding-highspeed":          {"Kimi K2.7 Code Highspeed", nil},
+	"glm-5.3-flash":                      {"GLM-5.3 Flash", []string{"ZHIPU/GLM-5.3-Flash", "glm-5-3-flash-260828"}},
+	"qwen3.8-max":                        {"Qwen3.8-Max", []string{"qwen3.8-max-0902"}},
 }
 
 // CatalogModel identifies one selectable model and the legacy IDs accepted by this key.
@@ -214,17 +217,23 @@ type CatalogModel struct {
 	CompatibilityIDs []string `json:"compatibilityIds,omitempty"`
 }
 
-// catalogAliases is shared by management discovery and the credential-scoped list.
-func catalogAliases(hasCanonical bool, eligible func(string) bool) []string {
-	var aliases []string
-	if hasCanonical {
-		for _, id := range flashCompatibilityIDs {
-			if eligible(id) {
-				aliases = append(aliases, id)
+// Both catalogs use the same projection. A key restricted to an alias sees
+// that ID standalone, as does an operator editing an alias-specific policy.
+func catalogAliases(available func(string) bool, exactNames []string) (map[string][]string, map[string]string) {
+	grouped := make(map[string][]string)
+	owners := make(map[string]string)
+	for canonical, family := range catalogFamilies {
+		if !available(canonical) {
+			continue
+		}
+		for _, alias := range family.Aliases {
+			if available(alias) && !slices.Contains(exactNames, alias) {
+				grouped[canonical] = append(grouped[canonical], alias)
+				owners[alias] = canonical
 			}
 		}
 	}
-	return aliases
+	return grouped, owners
 }
 
 func ManagedCatalogModels(names []string) ([]CatalogModel, error) {
@@ -232,26 +241,25 @@ func ManagedCatalogModels(names []string) ([]CatalogModel, error) {
 	for _, name := range names {
 		available[name] = true
 	}
+	var candidates []string
+	for canonical, family := range catalogFamilies {
+		if available[canonical] {
+			candidates = append(candidates, family.Aliases...)
+		}
+	}
 	var overrides []string
-	if available[flashCatalogID] {
-		err := DB.Model(&Model{}).Where("name_rule = ? AND model_name IN ?", NameRuleExact, flashCompatibilityIDs).Pluck("model_name", &overrides).Error
+	if len(candidates) > 0 {
+		err := DB.Model(&Model{}).Where("name_rule = ? AND model_name IN ?", NameRuleExact, candidates).Pluck("model_name", &overrides).Error
 		if err != nil {
 			return nil, err
 		}
 	}
-	aliases := catalogAliases(available[flashCatalogID], func(id string) bool {
-		return available[id] && !slices.Contains(overrides, id)
-	})
-	for _, alias := range aliases {
-		delete(available, alias)
-	}
-	rows := make([]CatalogModel, 0, len(available))
+	grouped, owners := catalogAliases(func(id string) bool { return available[id] }, overrides)
+	rows := make([]CatalogModel, 0, len(available)-len(owners))
 	for id := range available {
-		row := CatalogModel{ID: id, DisplayName: flashCatalogLabels[id]}
-		if id == flashCatalogID {
-			row.CompatibilityIDs = aliases
+		if owners[id] == "" {
+			rows = append(rows, CatalogModel{ID: id, DisplayName: catalogFamilies[id].Label, CompatibilityIDs: grouped[id]})
 		}
-		rows = append(rows, row)
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].ID < rows[j].ID })
 	return rows, nil
@@ -271,29 +279,29 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 
 	// A compatibility ID with its own metadata must remain editable. Fold
 	// channel-only names only while the canonical route is configured.
-	_, hasFlashRoute := configured[flashCatalogID]
+	grouped, owners := catalogAliases(func(id string) bool { return len(configured[id]) > 0 }, exactNames)
 	for _, name := range exactNames {
 		delete(configured, name)
 	}
-	aliases := catalogAliases(hasFlashRoute, func(id string) bool { return len(configured[id]) > 0 })
-	for _, alias := range aliases {
+	for alias := range owners {
 		delete(configured, alias)
 	}
 	term := strings.ToLower(keyword)
 	var extraNames []string
-	for name, label := range flashCatalogLabels {
-		if strings.Contains(strings.ToLower(label), term) {
-			if slices.Contains(aliases, name) {
-				extraNames = append(extraNames, flashCatalogID)
-			} else {
+	if term != "" {
+		for id, family := range catalogFamilies {
+			if strings.Contains(strings.ToLower(family.Label), term) {
+				name := id
+				if canonical := owners[id]; canonical != "" {
+					name = canonical
+				}
 				extraNames = append(extraNames, name)
 			}
 		}
-	}
-	for _, alias := range aliases {
-		if strings.Contains(alias, term) {
-			extraNames = append(extraNames, flashCatalogID)
-			break
+		for alias, canonical := range owners {
+			if strings.Contains(strings.ToLower(alias), term) {
+				extraNames = append(extraNames, canonical)
+			}
 		}
 	}
 	records, _, err := searchModels(keyword, vendor, status, syncOfficial, 0, -1, extraNames)
@@ -316,10 +324,8 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 	}
 	for _, row := range records {
 		if row.NameRule == NameRuleExact {
-			row.DisplayName = flashCatalogLabels[row.ModelName]
-			if row.ModelName == flashCatalogID {
-				row.CompatibilityIDs = aliases
-			}
+			row.DisplayName = catalogFamilies[row.ModelName].Label
+			row.CompatibilityIDs = grouped[row.ModelName]
 		}
 	}
 	total := len(records)

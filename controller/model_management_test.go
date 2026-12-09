@@ -709,7 +709,7 @@ export function parseTaskResult() { return {}; }
 				require.Len(t, search("keyword=deepseek&square_state=visible", 2), 2)
 				rows, err := model.ManagedCatalogModels([]string{canonical, economy, pro})
 				require.NoError(t, err)
-				require.Equal(t, []model.CatalogModel{{ID: canonical, DisplayName: "DeepSeek V4.1 Flash", CompatibilityIDs: []string{economy}}, {ID: pro}}, rows)
+				require.Equal(t, []model.CatalogModel{{ID: canonical, DisplayName: "DeepSeek V4.1 Flash", CompatibilityIDs: []string{economy}}, {ID: pro, DisplayName: "DeepSeek V4 Pro"}}, rows)
 				rows, err = model.ManagedCatalogModels([]string{economy})
 				require.NoError(t, err)
 				require.Equal(t, economy, rows[0].ID)
@@ -726,6 +726,41 @@ export function parseTaskResult() { return {}; }
 				require.NoError(t, db.Model(&channel).Update("models", aliases[2]+","+economy).Error)
 				require.Equal(t, aliases[2], search("keyword="+aliases[2], 1)[0].ModelName)
 				require.Equal(t, economy, search("keyword=DeepSeek%20V4.1%20Flash%20Economy", 1)[0].ModelName)
+			})
+			t.Run("verified_model_families", func(t *testing.T) {
+				names := []string{"kimi-k3.1-pro", "k3.1-pro-highspeed", "kimi/kimi-k3.1-pro", "kimi-k2.7-code", "kimi/kimi-k2.7-code", "kimi-for-coding-highspeed", "k3", "glm-5.3", "glm-5.3-flash", "ZHIPU/GLM-5.3-Flash", "qwen3.8-max", "qwen3.8-max-0902", "wan3.0-video", "wan3.0-video-prime"}
+				ch := model.Channel{Name: "Family listing", Key: "fixture", Type: 1, Status: common.ChannelStatusEnabled, Group: "default", Models: strings.Join(names, ",")}
+				require.NoError(t, ch.Insert())
+				t.Cleanup(func() {
+					require.NoError(t, db.Where("channel_id = ?", ch.Id).Delete(&model.Ability{}).Error)
+					require.NoError(t, db.Delete(&ch).Error)
+					model.RefreshPricing()
+				})
+				rows, err := model.ManagedCatalogModels(names)
+				require.NoError(t, err)
+				require.Len(t, rows, 10)
+				require.Contains(t, rows, model.CatalogModel{ID: "kimi-k3.1-pro", DisplayName: "Kimi K3.1 Pro", CompatibilityIDs: []string{"kimi/kimi-k3.1-pro"}})
+				require.Contains(t, rows, model.CatalogModel{ID: "kimi-k2.7-code", DisplayName: "Kimi K2.7 Code", CompatibilityIDs: []string{"kimi/kimi-k2.7-code"}})
+				require.Contains(t, rows, model.CatalogModel{ID: "k3.1-pro-highspeed", DisplayName: "Kimi K3.1 Pro Highspeed"})
+				require.Contains(t, rows, model.CatalogModel{ID: "kimi-for-coding-highspeed", DisplayName: "Kimi K2.7 Code Highspeed"})
+				for _, tc := range []struct{ term, want string }{
+					{"KIMI/KIMI-K3.1-PRO", "kimi-k3.1-pro"}, {"kimi-for-coding-highspeed", "kimi-for-coding-highspeed"},
+					{"Kimi K3.1 Pro Highspeed", "k3.1-pro-highspeed"},
+					{"zhipu/", "glm-5.3-flash"}, {"qwen3.8-max-0902", "qwen3.8-max"},
+				} {
+					items, total, err := model.SearchModelsWithChannels(tc.term, "", "", "", 0, 1)
+					require.NoError(t, err)
+					require.EqualValues(t, 1, total)
+					require.Equal(t, tc.want, items[0].ModelName)
+				}
+				// The highspeed filter paginates the two standalone speed tiers.
+				items, total, err := model.SearchModelsWithChannels("highspeed", "", "", "", 1, 1)
+				require.NoError(t, err)
+				require.EqualValues(t, 2, total)
+				require.Equal(t, "kimi-for-coding-highspeed", items[0].ModelName)
+				scoped, err := model.ManagedCatalogModels([]string{"kimi-for-coding-highspeed", "k3"})
+				require.NoError(t, err)
+				require.Equal(t, []model.CatalogModel{{ID: "k3"}, {ID: "kimi-for-coding-highspeed", DisplayName: "Kimi K2.7 Code Highspeed"}}, scoped)
 			})
 			t.Run("channel_model_listing", func(t *testing.T) {
 				exact := model.Model{ModelName: "listing-exact", Status: 1, SyncOfficial: 1}

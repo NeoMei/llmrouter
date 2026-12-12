@@ -46,14 +46,21 @@ interface FooterProps {
 function FooterLinkItem(props: { link: FooterLink }) {
   const { t } = useTranslation()
   const isExternal = props.link.href.startsWith('http')
+  const isDecoupledStatic =
+    props.link.href === '/' ||
+    props.link.href === '/docs' ||
+    props.link.href.startsWith('/docs/') ||
+    props.link.href.startsWith('/console') ||
+    props.link.href.startsWith('/brand') ||
+    props.link.href.startsWith('/en/')
   const label = t(props.link.text)
 
-  if (isExternal) {
+  if (isExternal || isDecoupledStatic) {
     return (
       <a
         href={props.link.href}
-        target='_blank'
-        rel='noopener noreferrer'
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
         className='text-muted-foreground hover:text-foreground text-sm transition-colors duration-200'
       >
         {label}
@@ -231,7 +238,7 @@ export function Footer(props: FooterProps) {
         <div className='flex flex-col justify-between gap-10 md:flex-row md:gap-16'>
           {/* Brand column */}
           <div className='shrink-0'>
-            <Link to='/' className='group flex items-center gap-2.5'>
+            <a href='/' className='group flex items-center gap-2.5'>
               <img
                 src={displayLogo}
                 alt={displayName}
@@ -240,7 +247,7 @@ export function Footer(props: FooterProps) {
               <span className='text-sm font-semibold tracking-tight'>
                 {displayName}
               </span>
-            </Link>
+            </a>
             <p className='text-muted-foreground/60 mt-3 max-w-[200px] text-xs leading-relaxed'>
               {t('Powerful API Management Platform')}
             </p>

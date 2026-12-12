@@ -17,9 +17,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute } from '@tanstack/react-router'
+import { useLayoutEffect } from 'react'
 
-import { DocsPage } from '@/features/docs'
+function DecoupledDocsReload() {
+  useLayoutEffect(() => {
+    window.location.replace(
+      '/docs' + window.location.search + window.location.hash
+    )
+  }, [])
+  return null
+}
 
 export const Route = createFileRoute('/docs')({
-  component: DocsPage,
+  component: DecoupledDocsReload,
 })

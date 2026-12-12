@@ -31,10 +31,7 @@ import { SystemUpdateAction } from '@/features/system-update/system-update-actio
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
-import {
-  buildUniHubHandoffUrl,
-  capturePartnerReferralCode,
-} from '@/lib/unihub-handoff'
+import { capturePartnerReferralCode } from '@/lib/unihub-handoff'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -113,9 +110,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   if (customLogo) logoContent = customLogo
   if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
 
-  const unihubSignInHref = buildUniHubHandoffUrl('issue_key', {
-    state: 'llmrouter-header-signin',
-  })
+  const unihubSignInHref = '/console/?tab=keys'
 
   let authContent = (
     <Button
@@ -156,9 +151,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
     const timeoutId = window.setTimeout(() => {
       setAuthPromptTarget(null)
-      window.location.assign(
-        buildUniHubHandoffUrl('issue_key', { state: 'llmrouter-auth-prompt' })
-      )
+      window.location.assign('/console/?tab=keys')
     }, AUTH_PROMPT_SECONDS * 1000)
 
     return () => {
@@ -174,9 +167,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const navigateToSignIn = useCallback(() => {
     setAuthPromptTarget(null)
-    window.location.assign(
-      buildUniHubHandoffUrl('issue_key', { state: 'llmrouter-auth-prompt' })
-    )
+    window.location.assign('/console/?tab=keys')
   }, [])
 
   const handleNavLinkClick = useCallback(
@@ -229,8 +220,8 @@ export function PublicHeader(props: PublicHeaderProps) {
           >
             {/* Logo */}
             <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
-              <Link
-                to={homeUrl}
+              <a
+                href={homeUrl}
                 className='group flex min-w-0 items-center gap-2.5'
               >
                 <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
@@ -246,7 +237,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                     displaySiteName
                   )}
                 </span>
-              </Link>
+              </a>
               <SystemUpdateAction presentation='version' />
             </div>
 
@@ -392,8 +383,8 @@ export function PublicHeader(props: PublicHeaderProps) {
                   <a
                     key={`${link.title}:${link.href}`}
                     href={link.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
+                    target={link.sameTab ? undefined : '_blank'}
+                    rel={link.sameTab ? undefined : 'noopener noreferrer'}
                     aria-disabled={link.disabled}
                     tabIndex={link.disabled ? -1 : undefined}
                     onClick={(event) => handleNavLinkClick(event, link, true)}

@@ -21,7 +21,6 @@ import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { parseHeaderNavModulesFromStatus } from '@/lib/nav-modules'
-import { buildUniHubHandoffUrl } from '@/lib/unihub-handoff'
 import { useAuthStore } from '@/stores/auth-store'
 
 export type TopNavLink = {
@@ -61,47 +60,55 @@ export function useTopNavLinks(): TopNavLink[] {
 
   const links: TopNavLink[] = []
 
-  // Home
+  // Home (always force full-document navigation to decoupled static brand homepage)
   if (modules?.home !== false) {
-    links.push({ title: t('Home'), href: '/' })
+    links.push({
+      title: t('Home'),
+      href: '/',
+      external: true,
+      sameTab: true,
+    })
   }
 
-  // Public Token service catalog & pricing links on UniHub
+  // Same-origin Wanliu Developer Console model rates & plans
   links.push({
     title: t('Models'),
-    href: buildUniHubHandoffUrl('models', { state: 'llmrouter-nav-models' }),
+    href: '/console/?tab=models',
     external: true,
     sameTab: true,
   })
   links.push({
     title: t('Pricing'),
-    href: buildUniHubHandoffUrl('checkout', { state: 'llmrouter-nav-pricing' }),
+    href: '/console/?tab=plans',
     external: true,
     sameTab: true,
   })
 
-  // Console -> native /dashboard for signed-in operators, UniHub API Key handoff for customers
+  // Console -> native /dashboard for signed-in operators, same-origin /console/ for customers
   if (modules?.console !== false) {
     if (isOperatorAuthenticated) {
       links.push({ title: t('Console'), href: '/dashboard' })
     } else {
       links.push({
         title: t('Console'),
-        href: buildUniHubHandoffUrl('issue_key', {
-          state: 'llmrouter-nav-keys',
-        }),
+        href: '/console/?tab=keys',
         external: true,
         sameTab: true,
       })
     }
   }
 
-  // Docs (supports external links)
+  // Docs (force full-document navigation to decoupled static /docs unless custom external docsLink set)
   if (modules?.docs !== false) {
     if (docsLink) {
       links.push({ title: t('Docs'), href: docsLink, external: true })
     } else {
-      links.push({ title: t('Docs'), href: '/docs' })
+      links.push({
+        title: t('Docs'),
+        href: '/docs',
+        external: true,
+        sameTab: true,
+      })
     }
   }
 

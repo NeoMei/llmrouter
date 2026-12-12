@@ -29,8 +29,10 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { getAboutContent } from './api'
 
 function DefaultAbout() {
-  const { t } = useTranslation()
-  const currentYear = new Date().getFullYear()
+  const { t, i18n } = useTranslation()
+  const isEn = (i18n.resolvedLanguage || i18n.language || '')
+    .toLowerCase()
+    .startsWith('en')
 
   return (
     <div className='flex min-h-[60vh] items-center justify-center p-8'>
@@ -56,7 +58,11 @@ function DefaultAbout() {
         <div className='space-y-4 text-sm'>
           <p>
             <a
-              href='https://www.quukk.com/products/llmrouter.html'
+              href={
+                isEn
+                  ? 'https://www.quukk.com/en/products/llmrouter.html'
+                  : 'https://www.quukk.com/products/llmrouter.html'
+              }
               target='_blank'
               rel='noopener noreferrer'
               className='text-primary hover:underline'
@@ -66,76 +72,11 @@ function DefaultAbout() {
           </p>
           <p>
             <a
-              href='https://github.com/NeoMei/llmrouter'
-              target='_blank'
-              rel='noopener noreferrer'
+              href={isEn ? '/en/brand/' : '/brand/'}
               className='text-primary hover:underline'
             >
-              NeoMei/llmrouter
+              {isEn ? 'Brand & Mark' : '品牌与标志'}
             </a>
-          </p>
-          <p>
-            {t('New API Project Repository:')}{' '}
-            <a
-              href='https://github.com/QuantumNous/new-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('https://github.com/QuantumNous/new-api')}
-            </a>
-          </p>
-          <p className='text-muted-foreground'>
-            <a
-              href='https://github.com/QuantumNous/new-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('NewAPI')}
-            </a>{' '}
-            © {currentYear}{' '}
-            <a
-              href='https://github.com/QuantumNous'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('QuantumNous')}
-            </a>{' '}
-            {t('| Based on')}{' '}
-            <a
-              href='https://github.com/songquanpeng/one-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('One API')}
-            </a>{' '}
-            © 2023{' '}
-            <a
-              href='https://github.com/songquanpeng'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('JustSong')}
-            </a>
-          </p>
-          <p className='text-muted-foreground'>
-            {t('Frontend design and development by New API contributors.')}
-          </p>
-          <p className='text-muted-foreground'>
-            {t('This project must be used in compliance with the')}{' '}
-            <a
-              href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('AGPL v3.0 License')}
-            </a>
-            .
           </p>
         </div>
       </div>

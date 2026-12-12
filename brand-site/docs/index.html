@@ -20,6 +20,7 @@
 <meta property="og:url" content="https://llmrouter.quukk.com/docs">
 <meta property="og:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/console.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,16 +55,17 @@
       <nav class="main-nav" aria-label="主导航">
         <a href="/">产品概览</a>
         <a href="/#models">模型与模态</a>
-        <a data-unihub-handoff="models" data-handoff-state="llmrouter-docs-nav-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2Fdocs&amp;action=models&amp;state=llmrouter-docs-nav-models">实时模型费率</a>
+        <a href="/console/?tab=models">实时模型费率</a>
         <a href="/docs" aria-current="page">开发文档</a>
+        <a href="/console/">控制台</a>
         <a href="/brand/">品牌规范</a>
       </nav>
     </div>
     <div class="header-right">
       <span class="region-pill"><i class="region-dot" aria-hidden="true"></i>CN · CNY (¥)</span>
       <a class="lang-pill" href="/en/docs/" lang="en" hreflang="en">EN</a>
-      <a class="console-link" data-unihub-handoff="checkout" data-handoff-state="llmrouter-docs-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2Fdocs&amp;action=checkout&amp;state=llmrouter-docs-store">购买套餐</a>
-      <a class="btn-cta" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-docs-keys" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2Fdocs&amp;action=issue_key&amp;state=llmrouter-docs-keys">获取 API Key</a>
+      <a class="console-link" href="/console/?tab=plans">购买套餐</a>
+      <a class="btn-cta" data-wanliu-action="issue-key" href="/console/?tab=keys">获取 API Key</a>
     </div>
   </div>
 </header>
@@ -82,11 +84,11 @@
   <div class="docs-content">
     <section class="doc-card" id="quickstart">
       <h1>万流 LLMRouter 开发接入文档</h1>
-      <p>万流（LLMRouter）是统一的 AI 大模型与多模态推理网关。您只需在归一（UniHub）签发一枚以 <code>uh_live_</code> 开头的万流专属令牌，即可通过标准 OpenAI 或 Anthropic 协议调用全量已发布模型。</p>
+      <p>万流（LLMRouter）是统一的 AI 大模型与多模态推理网关。您只需在万流站内一键签发一枚以 <code>uh_live_</code> 开头的专属令牌，即可通过标准 OpenAI 或 Anthropic 协议调用全量已发布模型。</p>
       <h2>1. 三步极简上手</h2>
       <ul>
-        <li><strong>第 1 步 · 获取 <code>uh_live_*</code> 密钥</strong>：前往 <a data-unihub-handoff="issue_key" data-handoff-state="llmrouter-docs-inline-key" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2Fdocs&amp;action=issue_key&amp;state=llmrouter-docs-inline-key" style="color:var(--accent-dark);font-weight:600;">归一 API Key 管理页</a> 签发密钥；无活跃订阅时可直接选购 <a data-unihub-handoff="checkout" data-handoff-state="llmrouter-docs-inline-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2Fdocs&amp;action=checkout&amp;state=llmrouter-docs-inline-store" style="color:var(--accent-dark);font-weight:600;">¥29 起免月租按量积分包</a> 或个人/企业月卡。</li>
-        <li><strong>第 2 步 · 查询可用模型目录</strong>：在 <a data-unihub-handoff="models" data-handoff-state="llmrouter-docs-inline-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2Fdocs&amp;action=models&amp;state=llmrouter-docs-inline-models" style="color:var(--accent-dark);font-weight:600;">同源模型目录与价格表</a> 查看实时开放的模型 ID，或执行下方最小连通性命令拉取。</li>
+        <li><strong>第 1 步 · 站内获取 <code>uh_live_*</code> 密钥</strong>：点击 <a data-wanliu-action="issue-key" href="/console/?tab=keys" style="color:var(--accent-dark);font-weight:600;">站内极速签发 API Key</a>；无活跃订阅时可在 <a href="/console/?tab=plans" style="color:var(--accent-dark);font-weight:600;">开发者控制台选购 ¥62 起免月租按量积分包</a> 或个人/企业套餐。</li>
+        <li><strong>第 2 步 · 查询可用模型目录</strong>：在 <a href="/console/?tab=models" style="color:var(--accent-dark);font-weight:600;">站内实时模型目录与价格表</a> 查看开放的模型 ID，或执行下方最小连通性命令拉取。</li>
         <li><strong>第 3 步 · 填入工具或 SDK</strong>：将 Base URL、令牌与规范模型 ID 填入您的 Agent 或后端环境变量，发起一次测试请求即可。</li>
       </ul>
       <div class="code-block">
@@ -244,6 +246,8 @@ print("\nEmbedding dim:", len(emb.data[0].embedding))</pre>
     </div>
     <nav class="footer-nav" aria-label="页脚导航">
       <a href="/">产品概览</a>
+      <a href="/console/?tab=models">模型与费率</a>
+      <a href="/console/">开发者控制台</a>
       <a href="/docs">开发文档</a>
       <a href="/brand/">品牌与标志</a>
       <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">归一 UniHub ↗</a>
@@ -280,57 +284,7 @@ document.querySelectorAll('.copy-btn').forEach(function (btn) {
   });
 });
 
-(function () {
-  var DEFAULT_ORIGIN = 'https://unihub.quukk.com';
-  var DEFAULT_APP_ID = 'b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab';
-  var ALLOWED_ORIGINS = {
-    'https://llmrouter.quukk.com': true,
-    'http://127.0.0.1:3000': true,
-    'http://localhost:3000': true
-  };
-  var REF_KEY = 'unihub_partner_ref';
-
-  function captureRef() {
-    var m = (new URLSearchParams(window.location.search).get('ref') || '').trim();
-    if (/^[A-Za-z0-9]{6,16}$/.test(m)) {
-      var up = m.toUpperCase();
-      try { window.sessionStorage.setItem(REF_KEY, up); } catch (e) {}
-      return up;
-    }
-    try {
-      var s = (window.sessionStorage.getItem(REF_KEY) || '').trim();
-      if (/^[A-Za-z0-9]{6,16}$/.test(s)) return s.toUpperCase();
-    } catch (e) {}
-    return '';
-  }
-
-  function resolveReturnUri() {
-    var orig = window.location.origin;
-    if (!ALLOWED_ORIGINS[orig]) return 'https://llmrouter.quukk.com/docs';
-    return orig + '/docs';
-  }
-
-  function syncHandoffLinks(hubOrigin, appId) {
-    var ref = captureRef();
-    var redirectUri = resolveReturnUri();
-    var base = (hubOrigin || DEFAULT_ORIGIN).replace(/\/+$/, '');
-    var aid = appId || DEFAULT_APP_ID;
-    document.querySelectorAll('a[data-unihub-handoff]').forEach(function (el) {
-      var action = el.getAttribute('data-unihub-handoff') || 'issue_key';
-      var state = el.getAttribute('data-handoff-state') || ('llmrouter-docs-' + action);
-      var q = new URLSearchParams({
-        app_id: aid,
-        redirect_uri: redirectUri,
-        action: action,
-        state: state
-      });
-      if (ref) q.set('ref', ref);
-      el.setAttribute('href', base + '/handoff?' + q.toString());
-    });
-  }
-
-  syncHandoffLinks(DEFAULT_ORIGIN, DEFAULT_APP_ID);
-})();
 </script>
+<script src="/unihub-console.js"></script>
 </body>
 </html>

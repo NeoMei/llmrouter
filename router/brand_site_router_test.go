@@ -1,9 +1,11 @@
 package router
 
 import (
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -30,13 +32,15 @@ func TestBrandSitePublicRoutesAndOperatorFallback(t *testing.T) {
 		return rec
 	}
 
-	// 1. Bilingual public homepages
+	// 1. Bilingual public homepages & in-page one-stop key issuance trigger
 	zhHome := doReq(http.MethodGet, "/")
 	require.Equal(t, http.StatusOK, zhHome.Code)
 	assert.Contains(t, zhHome.Header().Get("Content-Type"), "text/html")
 	assert.Contains(t, zhHome.Body.String(), "万流 LLMRouter")
 	assert.Contains(t, zhHome.Body.String(), "多种模型源流")
-	assert.Contains(t, zhHome.Body.String(), "b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab")
+	assert.Contains(t, zhHome.Body.String(), "data-wanliu-action=\"issue-key\"")
+	assert.Contains(t, zhHome.Body.String(), "/unihub-console.js")
+	assert.NotContains(t, zhHome.Body.String(), "unihub.quukk.com/handoff")
 
 	headHome := doReq(http.MethodHead, "/")
 	require.Equal(t, http.StatusOK, headHome.Code)
@@ -45,12 +49,14 @@ func TestBrandSitePublicRoutesAndOperatorFallback(t *testing.T) {
 	enHome := doReq(http.MethodGet, "/en/")
 	require.Equal(t, http.StatusOK, enHome.Code)
 	assert.Contains(t, enHome.Body.String(), "Many model streams")
+	assert.Contains(t, enHome.Body.String(), "data-wanliu-action=\"issue-key\"")
+	assert.NotContains(t, enHome.Body.String(), "unihub.quukk.com/handoff")
 
 	enRedirect := doReq(http.MethodGet, "/en?ref=PARTNER88")
 	require.Equal(t, http.StatusMovedPermanently, enRedirect.Code)
 	assert.Equal(t, "/en/?ref=PARTNER88", enRedirect.Header().Get("Location"))
 
-	// 2. Bilingual docs (both /docs and /docs/ serve 200 OK to preserve UniHub redirect_uri)
+	// 2. Bilingual docs & one-stop developer console
 	zhDocs := doReq(http.MethodGet, "/docs")
 	require.Equal(t, http.StatusOK, zhDocs.Code)
 	assert.Contains(t, zhDocs.Body.String(), "万流 LLMRouter 开发接入文档")
@@ -63,9 +69,23 @@ func TestBrandSitePublicRoutesAndOperatorFallback(t *testing.T) {
 	require.Equal(t, http.StatusOK, enDocs.Code)
 	assert.Contains(t, enDocs.Body.String(), "Wanliu LLMRouter Developer Documentation")
 
-	// 3. Brand guides & previously 404ing agent icons
+	for _, consoleRoute := range []string{"/console", "/console/", "/en/console/"} {
+		rec := doReq(http.MethodGet, consoleRoute)
+		require.Equal(t, http.StatusOK, rec.Code, "expected 200 for %s", consoleRoute)
+		assert.Contains(t, rec.Body.String(), "wanliu-console-app")
+	}
+
+	consoleScript := doReq(http.MethodGet, "/unihub-console.js")
+	require.Equal(t, http.StatusOK, consoleScript.Code)
+	assert.Contains(t, consoleScript.Header().Get("Content-Type"), "javascript")
+	assert.Contains(t, consoleScript.Body.String(), "b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab")
+	assert.Contains(t, consoleScript.Body.String(), "/api/unihub")
+
+	// 3. Brand guides, console styles & agent icons
 	for _, assetPath := range []string{
 		"/site.css",
+		"/console.css",
+		"/unihub-console.js",
 		"/favicon.svg",
 		"/robots.txt",
 		"/sitemap.xml",
@@ -85,11 +105,28 @@ func TestBrandSitePublicRoutesAndOperatorFallback(t *testing.T) {
 		assert.NotEmpty(t, rec.Body.Bytes(), "expected non-empty body for %s", assetPath)
 	}
 
+	// 4. Enforce zero external UniHub /handoff jumps anywhere in brand-site HTML/JS
+	err := fs.WalkDir(siteFS, ".", func(relPath string, d fs.DirEntry, walkErr error) error {
+		require.NoError(t, walkErr)
+		if d.IsDir() {
+			return nil
+		}
+		if strings.HasSuffix(relPath, ".html") || strings.HasSuffix(relPath, ".js") {
+			raw, readErr := fs.ReadFile(siteFS, relPath)
+			require.NoError(t, readErr)
+			text := string(raw)
+			assert.NotContains(t, text, "unihub.quukk.com/handoff", "unexpected cross-site handoff jump in %s", relPath)
+			assert.NotContains(t, text, "data-unihub-handoff", "unexpected handoff attribute in %s", relPath)
+		}
+		return nil
+	})
+	require.NoError(t, err)
+
 	legacyBrand := doReq(http.MethodGet, "/brand.html")
 	require.Equal(t, http.StatusMovedPermanently, legacyBrand.Code)
 	assert.Equal(t, "/brand/", legacyBrand.Header().Get("Location"))
 
-	// 4. Operator React SPA routes remain untouched
+	// 5. Operator React SPA routes remain untouched
 	for _, spaRoute := range []string{"/dashboard", "/channel", "/sign-in"} {
 		rec := doReq(http.MethodGet, spaRoute)
 		require.Equal(t, http.StatusOK, rec.Code, "expected SPA shell for %s", spaRoute)

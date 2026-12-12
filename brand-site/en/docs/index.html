@@ -20,6 +20,7 @@
 <meta property="og:url" content="https://llmrouter.quukk.com/en/docs/">
 <meta property="og:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/console.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,16 +55,17 @@
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="/en/">Overview</a>
         <a href="/en/#models">Models &amp; Modalities</a>
-        <a data-unihub-handoff="models" data-handoff-state="llmrouter-endocs-nav-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-endocs-nav-models">Live Rates</a>
+        <a href="/en/console/?tab=models">Live Rates</a>
         <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="/en/console/">Console</a>
         <a href="/en/brand/">Brand</a>
       </nav>
     </div>
     <div class="header-right">
       <span class="region-pill"><i class="region-dot" aria-hidden="true"></i>Global · USD / CNY</span>
       <a class="lang-pill" href="/docs" lang="zh-CN" hreflang="zh-CN">中文</a>
-      <a class="console-link" data-unihub-handoff="checkout" data-handoff-state="llmrouter-endocs-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-endocs-store">Buy Credits</a>
-      <a class="btn-cta" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-endocs-keys" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-endocs-keys">Get API Key</a>
+      <a class="console-link" href="/en/console/?tab=plans">Buy Credits</a>
+      <a class="btn-cta" data-wanliu-action="issue-key" href="/en/console/?tab=keys">Get API Key</a>
     </div>
   </div>
 </header>
@@ -82,11 +84,11 @@
   <div class="docs-content">
     <section class="doc-card" id="quickstart">
       <h1>Wanliu LLMRouter Developer Documentation</h1>
-      <p>Wanliu (<strong>LLMRouter</strong>) converges foundation model inference and multimodal APIs under a single gateway. Issue one <code>uh_live_*</code> token on UniHub to authenticate across OpenAI-compatible and Anthropic-native protocols.</p>
+      <p>Wanliu (<strong>LLMRouter</strong>) converges foundation model inference and multimodal APIs under a single gateway. Issue one <code>uh_live_*</code> token right here inside LLMRouter to authenticate across OpenAI-compatible and Anthropic-native protocols.</p>
       <h2>1. Three-Step Quickstart</h2>
       <ul>
-        <li><strong>Step 1 · Issue a <code>uh_live_*</code> Token</strong>: Open <a data-unihub-handoff="issue_key" data-handoff-state="llmrouter-endocs-inline-key" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-endocs-inline-key" style="color:var(--accent-dark);font-weight:600;">UniHub Token Management</a> after purchasing a <a data-unihub-handoff="checkout" data-handoff-state="llmrouter-endocs-inline-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-endocs-inline-store" style="color:var(--accent-dark);font-weight:600;">pay-as-you-go credit pack ($4.49 / ¥29+)</a> or subscription.</li>
-        <li><strong>Step 2 · Inspect Available Models</strong>: Browse the <a data-unihub-handoff="models" data-handoff-state="llmrouter-endocs-inline-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-endocs-inline-models" style="color:var(--accent-dark);font-weight:600;">Live Model Catalog &amp; Pricing</a> or query <code>GET /v1/models</code> directly.</li>
+        <li><strong>Step 1 · Issue a <code>uh_live_*</code> Token In-Site</strong>: Click <a data-wanliu-action="issue-key" href="/en/console/?tab=keys" style="color:var(--accent-dark);font-weight:600;">Issue API Key In-Site</a> or purchase a <a href="/en/console/?tab=plans" style="color:var(--accent-dark);font-weight:600;">pay-as-you-go credit pack (from ¥62)</a> or subscription in the Developer Console.</li>
+        <li><strong>Step 2 · Inspect Available Models</strong>: Browse the <a href="/en/console/?tab=models" style="color:var(--accent-dark);font-weight:600;">Live Model Catalog &amp; Pricing</a> or query <code>GET /v1/models</code> directly.</li>
         <li><strong>Step 3 · Configure &amp; Verify</strong>: Set your Base URL, token, and canonical model ID in your agent or SDK and send a short test prompt.</li>
       </ul>
       <div class="code-block">
@@ -242,6 +244,8 @@ print("\nEmbedding dim:", len(emb.data[0].embedding))</pre>
     </div>
     <nav class="footer-nav" aria-label="Footer navigation">
       <a href="/en/">Overview</a>
+      <a href="/en/console/?tab=models">Models &amp; Rates</a>
+      <a href="/en/console/">Developer Console</a>
       <a href="/en/docs/">Docs</a>
       <a href="/en/brand/">Brand &amp; Mark</a>
       <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">UniHub ↗</a>
@@ -278,57 +282,7 @@ document.querySelectorAll('.copy-btn').forEach(function (btn) {
   });
 });
 
-(function () {
-  var DEFAULT_ORIGIN = 'https://unihub.quukk.com';
-  var DEFAULT_APP_ID = 'b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab';
-  var ALLOWED_ORIGINS = {
-    'https://llmrouter.quukk.com': true,
-    'http://127.0.0.1:3000': true,
-    'http://localhost:3000': true
-  };
-  var REF_KEY = 'unihub_partner_ref';
-
-  function captureRef() {
-    var m = (new URLSearchParams(window.location.search).get('ref') || '').trim();
-    if (/^[A-Za-z0-9]{6,16}$/.test(m)) {
-      var up = m.toUpperCase();
-      try { window.sessionStorage.setItem(REF_KEY, up); } catch (e) {}
-      return up;
-    }
-    try {
-      var s = (window.sessionStorage.getItem(REF_KEY) || '').trim();
-      if (/^[A-Za-z0-9]{6,16}$/.test(s)) return s.toUpperCase();
-    } catch (e) {}
-    return '';
-  }
-
-  function resolveReturnUri() {
-    var orig = window.location.origin;
-    if (!ALLOWED_ORIGINS[orig]) return 'https://llmrouter.quukk.com/';
-    return orig + '/';
-  }
-
-  function syncHandoffLinks(hubOrigin, appId) {
-    var ref = captureRef();
-    var redirectUri = resolveReturnUri();
-    var base = (hubOrigin || DEFAULT_ORIGIN).replace(/\/+$/, '');
-    var aid = appId || DEFAULT_APP_ID;
-    document.querySelectorAll('a[data-unihub-handoff]').forEach(function (el) {
-      var action = el.getAttribute('data-unihub-handoff') || 'issue_key';
-      var state = el.getAttribute('data-handoff-state') || ('llmrouter-endocs-' + action);
-      var q = new URLSearchParams({
-        app_id: aid,
-        redirect_uri: redirectUri,
-        action: action,
-        state: state
-      });
-      if (ref) q.set('ref', ref);
-      el.setAttribute('href', base + '/handoff?' + q.toString());
-    });
-  }
-
-  syncHandoffLinks(DEFAULT_ORIGIN, DEFAULT_APP_ID);
-})();
 </script>
+<script src="/unihub-console.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 
   /* ── Bilingual Copy Dictionary ── */
   var L = IS_EN ? {
-    brandTag: 'Wanliu LLMRouter · In-Product Unified Account',
+    brandTag: 'Wanliu LLMRouter × UniHub Unified Identity & Ledger',
     signIn: 'Sign In',
     signUp: 'Create Account',
     signOut: 'Sign Out',
@@ -25,7 +25,7 @@
     resetPwdSub: 'Verify your email or phone via code and set a new password right here.',
     authModalTitleKey: 'Sign in to Issue API Key Instantly',
     authModalTitleLogin: 'Sign in to Wanliu LLMRouter',
-    authModalSub: 'Zero external redirects — manage uh_live_* tokens, credits, and models in one place.',
+    authModalSub: 'Sign in right here with your UniHub account (shared across SuperWagie & AgentWiki). Issued uh_live_* keys, wallet balance, and credits sync live with UniHub — zero external redirects.',
     emailOrUser: 'Email Address',
     emailPlaceholder: 'you@company.com',
     phoneOrEmail: 'Phone Number or Email',
@@ -124,7 +124,7 @@
     errInputRequired: 'Please complete the required fields first.',
     codeSentNotice: 'Verification code sent to {id}. Please check your inbox or SMS.'
   } : {
-    brandTag: '万流 LLMRouter · 站内统一账户与密钥中心',
+    brandTag: '万流 LLMRouter × 归一 UniHub 统一身份与账本底座',
     signIn: '登录',
     signUp: '免费注册',
     signOut: '退出',
@@ -138,7 +138,7 @@
     resetPwdSub: '通过手机短信或邮箱验证码直接重置密码，全程无需离开万流。',
     authModalTitleKey: '登录或注册后即刻签发 API Key',
     authModalTitleLogin: '登录万流 LLMRouter',
-    authModalSub: '全程站内一站式完成，无需跳转外部站点即可管理 uh_live_* 密钥、积分包与账单。',
+    authModalSub: '直接使用您的归一（UniHub）账号在站内登录（与 SuperWagie / AgentWiki 通用），免跳转签发 uh_live_* 密钥，密钥与额度在 UniHub 实时双向同步。',
     emailOrUser: '邮箱地址',
     emailPlaceholder: 'you@company.com',
     phoneOrEmail: '手机号或邮箱',
@@ -1733,14 +1733,14 @@
   function renderKeysTabHtml() {
     if (!state.session || !state.session.user) {
       var bullets = IS_EN ? [
-        'Issue uh_live_* API keys directly on llmrouter.quukk.com in 1 click — zero external redirects.',
+        'Powered directly by the UniHub unified identity & ledger: sign in with your existing UniHub account right on llmrouter.quukk.com and issue uh_live_* keys that sync two-way with UniHub in real time.',
         'Plug straight into SuperWagie, Claude Code (/v1/messages), Codex CLI (/v1/responses), and OpenAI SDKs.',
-        'Scan WeChat Pay or Alipay QR codes inline to top up or purchase ¥62+ pay-as-you-go credit packs.',
+        'Scan WeChat Pay or Alipay QR codes inline to top up your shared UniHub wallet or purchase ¥62+ pay-as-you-go credit packs.',
         'Two-phase hold & settle protection: upstream timeouts or 5xx errors automatically release 100% of held credits.'
       ] : [
-        '全程留在 llmrouter.quukk.com 站内完成注册、登录与 uh_live_* 密钥签发，告别跨站跳转割裂感。',
+        '底层直连归一（UniHub）统一身份与账本底座：直接使用同一套 UniHub 账号（个人/企业空间通用）在万流站内一站式完成登录与 uh_live_* 密钥签发，与 unihub.quukk.com 实时双向同步。',
         '一把密钥同时打通 OpenAI (/v1/chat/completions)、Responses (/v1/responses) 与 Anthropic (/v1/messages) 协议。',
-        '支持站内直接生成微信支付 / 支付宝二维码扫码购买按量积分包或订阅套餐，实时入账。',
+        '支持站内直接生成微信支付 / 支付宝二维码充值同一归一钱包、购买按量积分包或订阅套餐，实时入账。',
         '二阶段预扣与核销保护：流式中断、上游超时或报错 100% 自动释放冻结积分，异常零扣费。'
       ];
       return '<div class="console-auth-grid">' +
@@ -2091,8 +2091,8 @@
           '</h1>' +
           '<p class="console-hero-sub">' +
             esc(IS_EN
-              ? 'One-stop in-product workspace for uh_live_* API keys, credit packs, WeChat/Alipay QR top-ups, live model pricing, and usage ledgers.'
-              : '同源一站式管理 uh_live_* 密钥、按量积分包与订阅套餐、微信/支付宝原生扫码充值、实时模型费率与逐笔核销账单。') +
+              ? 'Backed directly by the UniHub unified identity & billing ledger — manage uh_live_* API keys, credit packs, WeChat/Alipay QR top-ups, live model rates, and usage ledgers in one place without leaving llmrouter.quukk.com.'
+              : '底层直连归一（UniHub）统一身份与计费账本——全程在万流站内一站式管理 uh_live_* 密钥、按量积分包与订阅、微信/支付宝扫码充值及核销账单，与 UniHub 门户实时互通。') +
           '</p>' +
         '</div>' +
         heroRight +

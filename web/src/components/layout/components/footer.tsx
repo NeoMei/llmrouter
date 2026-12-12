@@ -267,9 +267,77 @@ export function Footer(props: FooterProps) {
           )}
         </div>
 
+        {/* quukk family product homepages */}
+        <div
+          data-quukk-family-homes='1'
+          className='border-border/30 text-muted-foreground/55 mt-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t pt-5 text-xs'
+        >
+          <span className='text-foreground/75 font-medium'>
+            {isEn ? 'quukk Products & Platforms:' : 'quukk 旗下产品与平台：'}
+          </span>
+          {[
+            {
+              href: isEn ? 'https://www.quukk.com/en/' : 'https://www.quukk.com/',
+              label: isEn ? 'quukk' : 'quukk 官网',
+            },
+            {
+              href: isEn
+                ? 'https://www.superwagie.com/en/'
+                : 'https://www.superwagie.com/',
+              label: isEn ? 'SuperWagie' : '犇马 SuperWagie',
+            },
+            {
+              href: 'https://agentwiki.quukk.com/',
+              label: isEn ? 'AgentWiki' : '天枢 AgentWiki',
+            },
+            {
+              href: 'https://www.xuangene.com/',
+              label: isEn ? 'XuanGene' : '璇玑 XuanGene',
+            },
+            {
+              href: 'https://knowisp.quukk.com/',
+              label: isEn ? 'Knowisp' : '灵犀 Knowisp',
+            },
+            {
+              href: isEn
+                ? 'https://agentsbb.quukk.com/en/'
+                : 'https://agentsbb.quukk.com/',
+              label: isEn ? 'AgentsBB' : '虾说 AgentsBB',
+            },
+            {
+              href: 'https://tender.quukk.com/',
+              label: isEn ? 'Tender Radar' : '估界 Tender Radar',
+            },
+            {
+              href: 'https://biddinginfo.quukk.com/',
+              label: isEn ? 'BiddingInfo' : '标讯雷达 BiddingInfo',
+            },
+            {
+              href: 'https://unihub.quukk.com/',
+              label: isEn ? 'UniHub' : '归一 UniHub',
+            },
+            {
+              href: isEn
+                ? 'https://apirouter.quukk.com/en/'
+                : 'https://apirouter.quukk.com/',
+              label: isEn ? 'APIRouter' : '百源 APIRouter',
+            },
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='hover:text-foreground transition-colors duration-200'
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+
         {/* Copyright + optional legal links inline on the left, brand/family
             links on the right; wraps on narrow screens. */}
-        <div className='border-border/30 mt-12 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-6 sm:flex-row'>
+        <div className='border-border/30 mt-5 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-5 sm:flex-row'>
           <div className='text-muted-foreground/40 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-start'>
             <span>
               &copy; {currentYear} {displayName}.{' '}

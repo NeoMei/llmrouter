@@ -989,6 +989,9 @@ func decideTaskRetry(c *gin.Context, taskErr *taskdto.TaskError, retryTimes int)
 		stop.Reason = "request_completed"
 	case taskErr.NoRetry:
 		stop.Reason = "task_accepted"
+	case c.GetString("task_plugin_key") == "paddleocr":
+		// The hosted jobs API has no idempotent submit operation.
+		stop.Reason = "ocr_submit_outcome_may_be_unknown"
 	case requestplugin.Stopped(taskErr):
 		stop.Reason, stop.Source = "local_rejection", "plugin"
 	case service.ShouldSkipRetryAfterChannelAffinityFailure(c):

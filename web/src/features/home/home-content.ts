@@ -62,7 +62,7 @@ function createChatDemo(
     label,
     method: 'POST',
     endpoint: '/v1/chat/completions',
-    headers: ['"Authorization: Bearer sk-••••"'],
+    headers: ['"Authorization: Bearer uh_live_••••"'],
     request: [
       `"model": "${model}",`,
       '"messages": [',
@@ -78,10 +78,10 @@ function createChatDemo(
 }
 
 export const HOME_API_DEMOS = [
-  createChatDemo('deepseek', 'DeepSeek', 'deepseek-chat', 'emerald', 27, 142),
-  createChatDemo('glm', 'GLM', 'glm-5', 'amber', 31, 168),
+  createChatDemo('deepseek', 'DeepSeek', 'deepseek-v4-pro', 'emerald', 27, 142),
+  createChatDemo('glm', 'GLM', 'glm-5.3-flash', 'amber', 31, 168),
   createChatDemo('kimi', 'Kimi', 'kimi-k2.7-code', 'blue', 29, 156),
-  createChatDemo('qwen', 'Qwen', 'Qwen3.7-Max-A', 'violet', 25, 93),
+  createChatDemo('qwen', 'Qwen', 'qwen3.8-max', 'violet', 25, 93),
 ] as const satisfies readonly ApiDemoConfig[]
 
 export const HOME_STATS = [

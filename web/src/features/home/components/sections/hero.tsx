@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 
 import {
   FEATURED_AGENT_APPS,
+  getHeroPricingHref,
   getHeroPrimaryAction,
   HERO_DOCS_PATH,
   SUPPORTED_CODING_APPS,
@@ -71,6 +72,7 @@ export function Hero(props: HeroProps) {
     props.isAuthenticated,
     props.registrationEnabled
   )
+  const pricingHref = getHeroPricingHref()
 
   return (
     <section className='relative z-10 overflow-hidden px-6 pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
@@ -132,10 +134,17 @@ export function Hero(props: HeroProps) {
           >
             <Button
               className='group h-11 rounded-lg px-5 text-sm font-medium'
-              render={<Link to={primaryAction.to} />}
+              render={<a href={primaryAction.href} />}
             >
               {t(primaryAction.labelKey)}
               <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+            </Button>
+            <Button
+              variant='outline'
+              className='border-border/50 hover:border-border hover:bg-muted/50 h-11 rounded-lg px-5 text-sm font-medium'
+              render={<a href={pricingHref} />}
+            >
+              {t('Pricing')}
             </Button>
             <Button
               variant='outline'

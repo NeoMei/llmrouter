@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /en/
+Allow: /docs
+Allow: /en/docs/
+Allow: /brand/
+Allow: /en/brand/
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /operator-console
+
+Sitemap: https://llmrouter.quukk.com/sitemap.xml

@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanliu LLMRouter | Unified Foundation Model &amp; Multimodal Inference API Gateway</title>
+<meta name="description" content="Wanliu (LLMRouter) is quukk's unified LLM and multimodal inference API gateway. Native compatibility with OpenAI Chat, Responses, and Anthropic Messages protocols across chat, high-speed coding, embeddings, rerank, image/video generation, PaddleOCR-VL-1.8, and speech — powered by a single UniHub uh_live_* token with two-phase zero-loss billing.">
+<meta name="keywords" content="LLMRouter,Wanliu,LLM API Gateway,Unified AI Gateway,Claude Code,Codex,DeepSeek API,Qwen API,Kimi Code,PaddleOCR-VL-1.8,UniHub,quukk">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#AA603F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://llmrouter.quukk.com/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/">
+<link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLMRouter">
+<meta property="og:title" content="Wanliu LLMRouter | Unified Foundation Model &amp; Multimodal Inference API Gateway">
+<meta property="og:description" content="Many model streams, one standard outlet. Connect Claude Code, Codex, SuperWagie, and custom apps across 6 modalities with a single UniHub uh_live_* token.">
+<meta property="og:url" content="https://llmrouter.quukk.com/en/">
+<meta property="og:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wanliu LLMRouter Unified LLM &amp; Multimodal API Gateway">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wanliu LLMRouter | Unified Foundation Model &amp; Multimodal API Gateway">
+<meta name="twitter:description" content="Many model streams, one standard outlet. Native OpenAI, Responses &amp; Anthropic protocols with UniHub two-phase settlement.">
+<meta name="twitter:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
+<meta name="twitter:image:alt" content="LLMRouter">
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://llmrouter.quukk.com/#organization",
+      "name": "LLMRouter",
+      "alternateName": "Wanliu",
+      "url": "https://llmrouter.quukk.com/en/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://llmrouter.quukk.com/brand/llmrouter-symbol-color.svg",
+        "width": 256,
+        "height": 256
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "quukk",
+        "url": "https://www.quukk.com/en/"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://llmrouter.quukk.com/#website",
+      "name": "Wanliu LLMRouter",
+      "url": "https://llmrouter.quukk.com/",
+      "inLanguage": ["zh-CN", "en"],
+      "publisher": { "@id": "https://llmrouter.quukk.com/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://llmrouter.quukk.com/#software",
+      "name": "Wanliu LLMRouter",
+      "alternateName": ["Wanliu", "LLMRouter"],
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web, REST API, SSE, WebSocket",
+      "url": "https://llmrouter.quukk.com/en/",
+      "description": "Unified LLM and multimodal inference API gateway for AI agents and engineering teams, supporting OpenAI Chat/Responses and Anthropic Messages protocols with UniHub two-phase token settlement.",
+      "featureList": [
+        "Native OpenAI /v1/chat/completions, /v1/responses, and Anthropic /v1/messages protocol compatibility",
+        "6 production modalities: chat reasoning, high-speed coding, embeddings & rerank, image & video generation, PaddleOCR-VL-1.8 layout parsing, and speech TTS/ASR",
+        "Upstream health probing, high-speed lane routing, and seamless failover",
+        "App-scoped UniHub uh_live_* API keys with pay-as-you-go packs, subscriptions, and automatic hold release on upstream errors"
+      ],
+      "provider": { "@id": "https://llmrouter.quukk.com/#organization" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="header-left">
+      <a class="brand-link" href="/en/" aria-label="LLMRouter Home">
+        <img src="/brand/llmrouter-logo-color.svg" alt="LLMRouter" width="99" height="28">
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="/en/" aria-current="page">Overview</a>
+        <a href="#models">Models &amp; Modalities</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#pricing">Plans &amp; Pricing</a>
+        <a href="/en/docs/">Docs</a>
+        <a href="/en/brand/">Brand</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="region-pill"><i class="region-dot" aria-hidden="true"></i>Global · USD / CNY</span>
+      <a class="lang-pill" href="/" lang="zh-CN" hreflang="zh-CN">中文</a>
+      <a class="console-link" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-header-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-header-store">Buy Credits</a>
+      <a class="btn-cta" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-en-header-key" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-en-header-key">Get API Key</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="eyebrow-dot" aria-hidden="true"></i>quukk AgentOrg Infrastructure · Unified LLM &amp; Multimodal Gateway</span>
+          <h1>Many model streams,<br><span>one standard outlet.</span></h1>
+          <p>Wanliu (<strong>LLMRouter</strong>) converges <strong>frontier reasoning, high-speed coding lanes, embeddings &amp; rerank, image &amp; video generation, VLM document OCR, and real-time speech</strong> behind one clean API surface. Stop juggling fragmented vendor credentials — use a single UniHub <code>uh_live_*</code> token across every coding agent and production service with automatic zero-charge protection on failed upstream calls.</p>
+          <div class="hero-actions">
+            <a class="btn-cta btn-cta-lg" href="#models">Explore Model Matrix ↓</a>
+            <a class="btn-secondary" href="#quickstart">3-Step Agent Setup</a>
+            <a class="btn-secondary" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-en-hero-keys" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-en-hero-keys">Issue API Key →</a>
+          </div>
+          <div class="hero-points">
+            <span>Native OpenAI, Responses &amp; Anthropic protocols</span>
+            <span>All 6 modalities unlocked on pay-as-you-go packs</span>
+            <span>Two-phase Hold → Settle billing with instant refund</span>
+          </div>
+
+          <div class="agent-strip" aria-label="Compatible desktop agents and coding tools">
+            <span class="agent-strip-label">Works out of the box with leading desktop agents &amp; coding CLIs:</span>
+            <ul class="agent-pills">
+              <li>
+                <a class="agent-pill flagship" href="https://www.superwagie.com/en/" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/superwagie.png" alt="" width="17" height="17">
+                  <span>SuperWagie</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#D97757"/><path d="M7.5 16.5L12 7.5L16.5 16.5M9.2 13.5H14.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Claude Code</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#302A25"/><path d="M8 9L11 12L8 15M13 15H16.5" stroke="#F4ECE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Codex CLI</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/workbuddy.svg" alt="" width="17" height="17">
+                  <span>WorkBuddy</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://zcode.z.ai/cn" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/zcode.png" alt="" width="17" height="17">
+                  <span>ZCode</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://qwenwork.cn/" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/qwenwork.png" alt="" width="17" height="17">
+                  <span>QwenWork</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://www.doubao.com/work" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/doubao-work.png" alt="" width="17" height="17">
+                  <span>Doubao Work</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="terminal-card" aria-label="Multi-protocol live request preview">
+          <div class="terminal-top">
+            <div class="terminal-tabs-wrap" role="tablist" aria-label="Protocol selector">
+              <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <button type="button" class="proto-tab active" data-proto="openai">OpenAI Stream</button>
+              <button type="button" class="proto-tab" data-proto="anthropic">Anthropic</button>
+              <button type="button" class="proto-tab" data-proto="multimodal">Multimodal</button>
+            </div>
+            <span class="gw-status" id="live-gw-badge">200 OK · SSE</span>
+          </div>
+
+          <div class="terminal-body" id="proto-panel-openai"><pre><span class="tk-dim"># OpenAI-compatible streaming (switch providers by model ID)</span>
+<span class="tk-cmd">curl</span> -N <span class="tk-url">https://llmrouter.quukk.com/v1/chat/completions</span> \
+  -H <span class="tk-hdr">"Authorization: Bearer uh_live_8f92c1..."</span> \
+  -H <span class="tk-hdr">"Content-Type: application/json"</span> \
+  -d <span class="tk-str">'{
+    "model": "deepseek-v4-pro",
+    "stream": true,
+    "messages": [{"role": "user", "content": "Gateway failover tips"}]
+  }'</span>
+
+<span class="tk-ok">HTTP/2 200 OK</span> · <span class="tk-acc">text/event-stream</span>
+data: {"model":"deepseek-v4-pro","delta":"1. Health probing..."}
+data: {"usage":{"prompt_tokens":16,"completion_tokens":134}}
+<span class="tk-ok">✓ Settled via UniHub ledger by exact input/output tokens</span></pre></div>
+
+          <div class="terminal-body" id="proto-panel-anthropic" style="display:none;"><pre><span class="tk-dim"># Native Anthropic Messages endpoint (Claude Code ready)</span>
+<span class="tk-cmd">curl</span> -X POST <span class="tk-url">https://llmrouter.quukk.com/v1/messages</span> \
+  -H <span class="tk-hdr">"x-api-key: uh_live_8f92c1..."</span> \
+  -H <span class="tk-hdr">"anthropic-version: 2023-06-01"</span> \
+  -H <span class="tk-hdr">"Content-Type: application/json"</span> \
+  -d <span class="tk-str">'{
+    "model": "kimi-for-coding-highspeed",
+    "max_tokens": 1024,
+    "messages": [{"role": "user", "content": "Audit lock contention"}]
+  }'</span>
+
+<span class="tk-ok">HTTP/2 200 OK</span> · <span class="tk-acc">route: highspeed-coding-lane</span>
+{"type":"message","usage":{"input_tokens":18,"output_tokens":208}}
+<span class="tk-ok">✓ Zero local translation proxy — set ANTHROPIC_BASE_URL and run</span></pre></div>
+
+          <div class="terminal-body" id="proto-panel-multimodal" style="display:none;"><pre><span class="tk-dim"># One uh_live_* token across Embeddings, Video &amp; PaddleOCR-VL-1.8</span>
+<span class="tk-cmd">POST</span> <span class="tk-url">https://llmrouter.quukk.com/v1/embeddings</span>
+  → <span class="tk-str">{"model": "text-embedding-v4", "input": ["RAG chunk"]}</span>
+
+<span class="tk-cmd">POST</span> <span class="tk-url">https://llmrouter.quukk.com/v1/videos</span>
+  → <span class="tk-str">{"model": "wan3.0-video-prime", "prompt": "Terracotta streams"}</span>
+
+<span class="tk-cmd">POST</span> <span class="tk-url">https://llmrouter.quukk.com/v1/ocr/parse</span>
+  → <span class="tk-str">model="PaddleOCR-VL-1.8"</span> · <span class="tk-acc">file=@report.pdf</span>
+
+<span class="tk-ok">✓ Unified hold protection; failed jobs release 100% of credits</span></pre></div>
+
+          <div class="terminal-foot">
+            <div class="terminal-metric">
+              <small>Native Protocols</small>
+              <strong>OpenAI / Anthropic</strong>
+            </div>
+            <div class="terminal-metric">
+              <small>Metered Modalities</small>
+              <strong>6 Core Modalities</strong>
+            </div>
+            <div class="terminal-metric">
+              <small>Ledger Protection</small>
+              <strong>Zero-Loss Hold</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="confluence-section" aria-label="Confluence gateway topology">
+    <div class="container">
+      <div class="confluence-card">
+        <div class="cf-col">
+          <span class="cf-tag">1 · Upstream Streams</span>
+          <h3>Heterogeneous Providers</h3>
+          <div class="cf-stream-list">
+            <div class="cf-stream-item"><span>Reasoning &amp; Coding Lanes</span><small>Chat / Code</small></div>
+            <div class="cf-stream-item"><span>Embeddings, Rerank &amp; OCR</span><small>RAG / VLM</small></div>
+            <div class="cf-stream-item"><span>Image, Video &amp; Speech</span><small>Media / Audio</small></div>
+          </div>
+        </div>
+
+        <div class="cf-svg-bridge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180">
+            <path fill="#EFE5D8" d="M16 20H68C122 20 132 76 196 76H240V104H196C132 104 122 160 68 160H16V134H68C110 134 126 107 160 98C134 100 112 104 92 104H16V76H68C112 76 130 94 160 94C122 86 108 46 68 46H16Z"/>
+            <path fill="#AA603F" d="M24 24H72C124 24 130 76 196 76H232V104H196C130 104 124 156 72 156H24V130H72C115 130 132 106 164 98C138 99 116 104 96 104H24V76H72C116 76 134 94 164 94C126 86 112 50 72 50H24Z"/>
+          </svg>
+          <span>Smooth Failover</span>
+        </div>
+
+        <div class="cf-col">
+          <span class="cf-tag">2 · Routing Throat</span>
+          <h3>Health Probing &amp; Speed Tiers</h3>
+          <p>Continuously tracks upstream availability, TTFT latency, and rate limits; dispatches across standard and Highspeed coding lanes with transparent failover on channel degradation.</p>
+        </div>
+
+        <div class="cf-col outlet">
+          <span class="cf-tag">3 · Unified Outlet</span>
+          <h3>One Key + UniHub Settlement</h3>
+          <p>Exposes a single standard endpoint at <code>llmrouter.quukk.com</code>, coupled with <strong>UniHub</strong> personal and enterprise wallets for exact per-request <code>Hold → Settle</code> accounting.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="models">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Six Production Modalities &amp; Routing Matrix</h2>
+          <p>Every published model route is unlocked for both pay-as-you-go credit packs and subscriptions. Click any canonical model ID to copy it directly into your agent or SDK.</p>
+        </div>
+        <a class="btn-secondary" data-unihub-handoff="models" data-handoff-state="llmrouter-en-models-catalog" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-en-models-catalog">View Live Model Catalog &amp; Rates →</a>
+      </div>
+
+      <div class="catalog-search-row">
+        <div class="filter-tabs" role="tablist" aria-label="Modality filter">
+          <button type="button" class="filter-btn active" data-mod-filter="all">All Modalities (6)</button>
+          <button type="button" class="filter-btn" data-mod-filter="chat">Chat &amp; Reasoning</button>
+          <button type="button" class="filter-btn" data-mod-filter="coding">High-Speed Coding</button>
+          <button type="button" class="filter-btn" data-mod-filter="rag">Embeddings &amp; Rerank</button>
+          <button type="button" class="filter-btn" data-mod-filter="vision">Image &amp; Video</button>
+          <button type="button" class="filter-btn" data-mod-filter="doc-audio">Document OCR &amp; Speech</button>
+        </div>
+        <div class="search-input-wrap">
+          <input type="search" class="search-input" id="mod-search" placeholder="Search model ID (e.g. deepseek, OCR)" aria-label="Search models">
+        </div>
+      </div>
+
+      <div class="modality-grid" id="modality-grid">
+        <article class="modality-card featured" data-mod-cat="chat" data-mod-keywords="deepseek qwen kimi glm chat reasoning completions responses">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">Modality 01 · Flagship</span>
+                <span class="badge-proto">POST /v1/chat/completions</span>
+                <span class="badge-proto">/v1/responses</span>
+              </div>
+              <span class="mod-unit-pill">Input / Output Token Metered</span>
+            </div>
+            <h3>Conversational AI &amp; Deep Reasoning</h3>
+            <p>Unified access to leading foundation models with SSE streaming, function calling, and structured JSON output — including dynamic peak/off-peak split billing on DeepSeek families.</p>
+            <span class="model-chips-label">Canonical Model IDs (click to copy):</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="deepseek-v4-pro">deepseek-v4-pro <small>Pro</small></button>
+              <button type="button" class="model-chip" data-copy-model="deepseek-flash">deepseek-flash <small>V4.1 Flash</small></button>
+              <button type="button" class="model-chip" data-copy-model="qwen3.8-max">qwen3.8-max</button>
+              <button type="button" class="model-chip" data-copy-model="kimi-k3.1-pro">kimi-k3.1-pro</button>
+              <button type="button" class="model-chip" data-copy-model="glm-5.3-flash">glm-5.3-flash</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>Compatible with <code>OpenAI SDK</code> &amp; <code>Responses API</code></span>
+            <span>Automatic legacy alias normalization</span>
+          </div>
+        </article>
+
+        <article class="modality-card featured" data-mod-cat="coding" data-mod-keywords="coding claude code codex kimi highspeed anthropic messages superwagie">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">Modality 02 · Coding Lanes</span>
+                <span class="badge-proto">POST /v1/messages</span>
+                <span class="badge-proto">/v1/responses</span>
+              </div>
+              <span class="mod-unit-pill">Low TTFT · High Throughput</span>
+            </div>
+            <h3>Agentic Coding &amp; Highspeed Channels</h3>
+            <p>Tuned for multi-file refactoring, autonomous CLI execution, and long-context tool loops. Available in standard and Highspeed tiers with native <code>/v1/messages</code> support for Claude Code.</p>
+            <span class="model-chips-label">Canonical Model IDs (click to copy):</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="kimi-k2.7-code">kimi-k2.7-code <small>Coding</small></button>
+              <button type="button" class="model-chip" data-copy-model="kimi-for-coding-highspeed">kimi-for-coding-highspeed <small>Highspeed</small></button>
+              <button type="button" class="model-chip" data-copy-model="k3.1-pro-highspeed">k3.1-pro-highspeed</button>
+              <button type="button" class="model-chip" data-copy-model="deepseek-v4-pro">deepseek-v4-pro</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>Drop-in via <code>ANTHROPIC_BASE_URL</code> &amp; <code>OPENAI_BASE_URL</code></span>
+            <span>WebSocket Responses ready</span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="rag" data-mod-keywords="embedding rerank rag vector text-embedding-v4 gte-rerank-v2 qwen3-vl-embedding">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">Modality 03 · Knowledge</span>
+                <span class="badge-proto">POST /v1/embeddings</span>
+                <span class="badge-proto">/v1/rerank</span>
+              </div>
+              <span class="mod-unit-pill">Enterprise RAG Backbone</span>
+            </div>
+            <h3>Text/Multimodal Embeddings &amp; Rerank</h3>
+            <p>High-dimensional dense text vectors, cross-modal text/vision embeddings, and second-stage semantic reranking powering AgentWiki, Knowisp, and private knowledge pipelines.</p>
+            <span class="model-chips-label">Canonical Model IDs (click to copy):</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="text-embedding-v4">text-embedding-v4</button>
+              <button type="button" class="model-chip" data-copy-model="qwen3-vl-embedding">qwen3-vl-embedding <small>Multimodal</small></button>
+              <button type="button" class="model-chip" data-copy-model="gte-rerank-v2">gte-rerank-v2 <small>Rerank</small></button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>Endpoints: <code>/v1/embeddings</code> · <code>/v1/multimodal/embeddings</code> · <code>/v1/rerank</code></span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="vision" data-mod-keywords="image video seedream seedance wan3.0 qwen-image generations">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">Modality 04 · Visual Media</span>
+                <span class="badge-proto">/v1/images/*</span>
+                <span class="badge-proto">/v1/videos</span>
+              </div>
+              <span class="mod-unit-pill">Image &amp; Async Video</span>
+            </div>
+            <h3>Image Synthesis &amp; Async Video Generation</h3>
+            <p>Standardized endpoints for text-to-image, image editing, and asynchronous video generation lifecycles (submit, status polling, and content download) with automatic hold release on failure.</p>
+            <span class="model-chips-label">Canonical Model IDs (click to copy):</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="doubao-seedream-5-5-261028">doubao-seedream-5-5-261028</button>
+              <button type="button" class="model-chip" data-copy-model="qwen-image-3.0-pro">qwen-image-3.0-pro</button>
+              <button type="button" class="model-chip" data-copy-model="wan3.0-video-prime">wan3.0-video-prime</button>
+              <button type="button" class="model-chip" data-copy-model="doubao-seedance-2-5-flash-261115">doubao-seedance-2-5-flash-261115</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>Endpoints: <code>/v1/images/generations</code> · <code>/v1/videos</code> · <code>/v1/videos/{id}/content</code></span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="doc-audio" data-mod-keywords="ocr pdf layout document paddleocr PaddleOCR-VL-1.8 PaddleOCR-VL-1.6 markdown">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">Modality 05 · Document VLM</span>
+                <span class="badge-proto">POST /v1/ocr/parse</span>
+                <span class="badge-proto">/api/v2/ocr/jobs</span>
+              </div>
+              <span class="mod-unit-pill">Per-Page Precision Billing</span>
+            </div>
+            <h3>Layout Parsing &amp; Document VLM OCR</h3>
+            <p>Native PaddleOCR-VL task engine for complex scanned PDFs, multi-column financial reports, academic papers, and nested tables — emitting clean Markdown and structured JSON.</p>
+            <span class="model-chips-label">Canonical Model IDs (click to copy):</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="PaddleOCR-VL-1.8">PaddleOCR-VL-1.8 <small>Latest</small></button>
+              <button type="button" class="model-chip" data-copy-model="PaddleOCR-VL-1.6">PaddleOCR-VL-1.6 <small>Compatible</small></button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>Supports synchronous parsing &amp; async multi-page job artifacts</span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="doc-audio" data-mod-keywords="audio speech tts asr transcriptions qwen3-tts doubao-asr">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">Modality 06 · Speech</span>
+                <span class="badge-proto">/v1/audio/speech</span>
+                <span class="badge-proto">/transcriptions</span>
+              </div>
+              <span class="mod-unit-pill">TTS / ASR Voice</span>
+            </div>
+            <h3>Speech Synthesis (TTS) &amp; Transcription (ASR)</h3>
+            <p>OpenAI-compatible audio endpoints delivering natural streaming speech synthesis and accurate multilingual transcription for digital employees, meeting notes, and voice agents.</p>
+            <span class="model-chips-label">Canonical Model IDs (click to copy):</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="qwen3-tts-flash">qwen3-tts-flash</button>
+              <button type="button" class="model-chip" data-copy-model="qwen3-asr-flash">qwen3-asr-flash</button>
+              <button type="button" class="model-chip" data-copy-model="doubao-tts">doubao-tts</button>
+              <button type="button" class="model-chip" data-copy-model="doubao-asr">doubao-asr</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>Endpoints: <code>/v1/audio/speech</code> · <code>/v1/audio/transcriptions</code></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="quickstart">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Connect in Three Steps</h2>
+          <p>Zero SDK code changes — point your Base URL to <code>https://llmrouter.quukk.com/v1</code> (or the root origin for Anthropic tools) and authenticate with one <code>uh_live_*</code> key.</p>
+        </div>
+        <a class="btn-secondary" href="/en/docs/">Read Full Integration Docs →</a>
+      </div>
+
+      <div class="quickstart-card">
+        <div class="qs-steps-grid">
+          <div class="qs-step">
+            <span class="qs-step-num">STEP 1 · ISSUE TOKEN</span>
+            <h3>Get a <code>uh_live_*</code> API Key</h3>
+            <p>Sign in on UniHub, pick a commitment-free <strong>$4.49 / ¥29</strong> credit pack or a monthly plan starting at <strong>$5.99 / ¥39</strong>, and issue your LLMRouter token.</p>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">STEP 2 · SET ENDPOINT</span>
+            <h3>Point to the Gateway URL</h3>
+            <p>Use <code>https://llmrouter.quukk.com/v1</code> for OpenAI-compatible SDKs/agents, or <code>https://llmrouter.quukk.com</code> as <code>ANTHROPIC_BASE_URL</code> for Claude Code.</p>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">STEP 3 · RUN &amp; OBSERVE</span>
+            <h3>Switch Models by One String</h3>
+            <p>Query <code>GET /v1/models</code> anytime to inspect live metered models available to your token, and track per-request credit settlement in UniHub.</p>
+          </div>
+        </div>
+
+        <div class="key-helper-bar">
+          <div class="key-helper-label">
+            Personalize snippets with your key (optional)
+            <small>Paste your <code>uh_live_...</code> key to populate the configurations below — processed strictly in browser memory, never transmitted.</small>
+          </div>
+          <div class="key-helper-controls">
+            <input type="text" class="key-input" id="local-api-key" placeholder="Paste uh_live_... to populate snippets" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn-mini" id="reset-api-key">Reset</button>
+          </div>
+        </div>
+
+        <div class="qs-tab-bar" role="tablist" aria-label="Integration tool tabs">
+          <button type="button" class="qs-tab-btn active" data-qs-tab="claude">Claude Code</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="codex">Codex CLI / Cursor</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="superwagie">SuperWagie Desktop</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="python">Python OpenAI SDK</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="curl">10-Sec cURL Check</button>
+        </div>
+
+        <div class="qs-pane active" data-qs-pane="claude">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">Copy</button>
+<pre data-key-template>export ANTHROPIC_BASE_URL="https://llmrouter.quukk.com"
+export ANTHROPIC_AUTH_TOKEN="__API_KEY__"
+export ANTHROPIC_MODEL="kimi-for-coding-highspeed"
+
+claude</pre>
+          </div>
+          <div class="qs-where-list">
+            <div class="qs-where-item"><strong>Native /v1/messages</strong>LLMRouter speaks the Anthropic Messages protocol natively — no local proxy or translation shim required.</div>
+            <div class="qs-where-item"><strong>Recommended Coding IDs</strong>Use <code>kimi-for-coding-highspeed</code> or <code>kimi-k2.7-code</code> for rapid repo edits, and <code>deepseek-v4-pro</code> for deep reasoning.</div>
+            <div class="qs-where-item"><strong>Persist Settings</strong>Add these exports to <code>~/.zshrc</code> or your project's <code>.claude/settings.local.json</code> env block.</div>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="codex">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">Copy</button>
+<pre data-key-template># Environment variables (Codex CLI / OpenAI-compatible CLIs / Aider / Continue)
+export OPENAI_BASE_URL="https://llmrouter.quukk.com/v1"
+export OPENAI_API_KEY="__API_KEY__"
+
+# Cursor / IDE Custom OpenAI Provider:
+# Override OpenAI Base URL: https://llmrouter.quukk.com/v1
+# API Key: __API_KEY__
+# Model ID: deepseek-v4-pro or kimi-k2.7-code</pre>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="superwagie">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">Copy</button>
+<pre data-key-template>Option A (Recommended): Sign in to SuperWagie Desktop with the same UniHub account to sync managed models and shared wallet credits automatically.
+
+Option B (Custom Scoped Key):
+Base URL: https://llmrouter.quukk.com/v1
+API Key:  __API_KEY__
+Models:   deepseek-v4-pro / qwen3.8-max / kimi-k2.7-code</pre>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="python">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">Copy</button>
+<pre data-key-template>from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://llmrouter.quukk.com/v1",
+    api_key="__API_KEY__",
+)
+
+resp = client.chat.completions.create(
+    model="deepseek-v4-pro",
+    messages=[{"role": "user", "content": "Summarize why teams unify LLM access behind a gateway."}],
+)
+print(resp.choices[0].message.content)</pre>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="curl">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">Copy</button>
+<pre data-key-template># 1. List all live priced models accessible to your Token
+curl -sS https://llmrouter.quukk.com/v1/models \
+  -H "Authorization: Bearer __API_KEY__"
+
+# 2. Verify end-to-end inference connectivity
+curl -sS https://llmrouter.quukk.com/v1/chat/completions \
+  -H "Authorization: Bearer __API_KEY__" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepseek-flash","messages":[{"role":"user","content":"ping"}]}'</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Pay-As-You-Go Packs &amp; Subscriptions</h2>
+          <p>Settled transparently through the unified UniHub ledger — start commitment-free with instant credit packs or unlock higher concurrency and bonus credits with personal and enterprise plans.</p>
+        </div>
+        <a class="btn-secondary" data-unihub-handoff="models" data-handoff-state="llmrouter-en-pricing-rates" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-en-pricing-rates">Check Per-Model Live Rates →</a>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card">
+          <div>
+            <span class="price-kicker">No Monthly Commitment</span>
+            <h3>Pay-As-You-Go Credit Packs</h3>
+            <div class="price-headline">$4.49 / ¥29 <small>from 2,000 credits</small></div>
+            <p>Unlock all 6 modalities immediately without a subscription. Active subscribers enjoy automatic <strong>13%–21% member discounts</strong> on add-on packs.</p>
+            <div class="tier-rows">
+              <div class="tier-row"><strong>2,000 Credits (30d)</strong><span>$4.49 · ¥29</span></div>
+              <div class="tier-row"><strong>10,000 Credits (90d)</strong><span>$19.99 · ¥128</span></div>
+              <div class="tier-row"><strong>50,000 Credits (365d)</strong><span>$89.99 · ¥598</span></div>
+              <div class="tier-row"><strong>200,000 Credits (365d)</strong><span>$329.99 · ¥2,280</span></div>
+            </div>
+          </div>
+          <a class="btn-secondary" style="justify-content:center;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-pricing-packs" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-pricing-packs">Buy Credit Packs →</a>
+        </article>
+
+        <article class="pricing-card highlight">
+          <div>
+            <span class="price-kicker">Best Value for Daily Builders</span>
+            <h3>Personal Subscriptions</h3>
+            <div class="price-headline">$5.99 / ¥39 <small>per month (auto-renew)</small></div>
+            <p>Monthly credit grants with bonus allocations, elevated concurrency tiers, up to 50 active keys, 365-day log retention, and prorated upgrades.</p>
+            <div class="tier-rows">
+              <div class="tier-row"><strong>Plus (3,000 cr/mo · 10 Keys)</strong><span>$5.99 · ¥39/mo</span></div>
+              <div class="tier-row"><strong>Pro (10,000 cr/mo · 25 Keys)</strong><span>$19.99 · ¥129/mo</span></div>
+              <div class="tier-row"><strong>Max (30,000 cr/mo · 50 Keys)</strong><span>$59.99 · ¥389/mo</span></div>
+            </div>
+          </div>
+          <a class="btn-cta" style="justify-content:center;padding:10px 18px;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-pricing-sub" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-pricing-sub">Subscribe Now →</a>
+        </article>
+
+        <article class="pricing-card">
+          <div>
+            <span class="price-kicker">Team Governance &amp; Shared Pool</span>
+            <h3>Enterprise Seats</h3>
+            <div class="price-headline">$24.99 / ¥168 <small>per seat / month</small></div>
+            <p>Grants <strong>12,000 credits/seat/month</strong> pooled across your organization, supporting 100 active keys, per-member cycle caps, and consolidated audit logs.</p>
+            <div class="tier-rows">
+              <div class="tier-row"><strong>Monthly Grant / Seat</strong><span>12,000 Credits</span></div>
+              <div class="tier-row"><strong>Active API Key Limit</strong><span>100 Scoped Keys</span></div>
+              <div class="tier-row"><strong>Shared Pool Add-ons (50k / 200k)</strong><span>$74.99 / $279.99</span></div>
+            </div>
+          </div>
+          <a class="btn-secondary" style="justify-content:center;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-pricing-enterprise" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-pricing-enterprise">Start Team Plan →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Why Standardize Model Routing on Wanliu?</h2>
+          <p>Turn heterogeneous provider quirks, rate-limit spikes, and cost attribution into one predictable infrastructure layer.</p>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <div class="pillar-icon">Multi-Protocol</div>
+          <h3>Native OpenAI, Responses &amp; Anthropic</h3>
+          <p>Speak <code>/v1/chat/completions</code>, <code>/v1/responses</code> (HTTP &amp; WebSocket), and <code>/v1/messages</code> alongside embeddings, rerank, media, OCR, and speech on one origin — zero sidecar translators.</p>
+          <div class="pillar-tags">
+            <code>POST /v1/chat/completions</code>
+            <code>POST /v1/responses</code>
+            <code>POST /v1/messages</code>
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">Resilience</div>
+          <h3>Health-Aware Routing &amp; Highspeed Lanes</h3>
+          <p>Continuously evaluates upstream latency and error rates, separating standard inference from Highspeed coding throughput and failing over smoothly when an upstream channel degrades.</p>
+          <div class="pillar-tags">
+            <code>Live Health Probing</code>
+            <code>Highspeed Coding Tier</code>
+            <code>Alias Normalization</code>
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">Exact Billing</div>
+          <h3>Two-Phase Settlement &amp; Zero Charge on Error</h3>
+          <p>Coupled with UniHub's <code>Hold → Settle / Release</code> ledger: meters exact input/output tokens (including peak/off-peak windows) or document pages, releasing 100% of held credits if upstream fails.</p>
+          <div class="pillar-tags">
+            <code>Hold → Settle Ledger</code>
+            <code>Peak / Off-Peak Split</code>
+            <code>Auto Release on Error</code>
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">Governance</div>
+          <h3>Scoped Keys, Instant Revocation &amp; Audit</h3>
+          <p>Eliminate raw vendor keys scattered across laptops and CI pipelines. Issue project-scoped <code>uh_live_*</code> tokens with edge-synced revocation and per-call token observability.</p>
+          <div class="pillar-tags">
+            <code>uh_live_* Key Isolation</code>
+            <code>Instant Edge Revocation</code>
+            <code>Personal &amp; Team Wallets</code>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="ecosystem">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>The quukk Core Infrastructure Trio</h2>
+          <p>Three complementary foundations: UniHub governs identity and wallets, LLMRouter powers model inference, and APIRouter delivers commercial data &amp; MCP suites.</p>
+        </div>
+      </div>
+
+      <div class="trio-grid">
+        <a class="trio-card" href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="trio-top">
+              <span class="trio-badge" style="background:#E6F2F4;color:#027F92;">Unified Identity &amp; Ledger</span>
+              <span style="font-size:13px;color:var(--muted);">unihub.quukk.com ↗</span>
+            </div>
+            <h3>UniHub</h3>
+            <p>Single sign-on, personal and enterprise dual-ledger wallets, team seat quotas, and issuance of <code>uh_live_*</code> API keys across gateways.</p>
+          </div>
+          <span class="trio-foot" style="color:#027F92;">Manage tokens &amp; wallets →</span>
+        </a>
+
+        <div class="trio-card current">
+          <div>
+            <div class="trio-top">
+              <span class="trio-badge" style="background:var(--tint);color:var(--accent-dark);">Current · LLM Gateway</span>
+              <span style="font-size:13px;color:var(--accent-dark);font-weight:600;">llmrouter.quukk.com</span>
+            </div>
+            <h3>Wanliu LLMRouter</h3>
+            <p>Converges chat reasoning, coding, embeddings, rerank, image/video generation, VLM OCR, and speech behind one standard API with exact token settlement.</p>
+          </div>
+          <span class="trio-foot">6 Production Modalities · 3 Native Protocols</span>
+        </div>
+
+        <a class="trio-card" href="https://apirouter.quukk.com/en/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="trio-top">
+              <span class="trio-badge" style="background:#E6F5F1;color:#0D6B55;">Data &amp; MCP Gateway</span>
+              <span style="font-size:13px;color:var(--muted);">apirouter.quukk.com ↗</span>
+            </div>
+            <h3>Baiyuan APIRouter</h3>
+            <p>Packages commercial datasets and industry tools into dedicated REST APIs (<code>/v1/*</code>) and isolated Streamable HTTP MCP servers (<code>/mcp/*</code>).</p>
+          </div>
+          <span class="trio-foot" style="color:#0D6B55;">Explore commercial data &amp; MCP suites →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="cta-banner" aria-label="Get started with LLMRouter">
+      <div>
+        <h2>Connect Every Model Stream with One Key</h2>
+        <p>Issue a <code>uh_live_*</code> token on UniHub and wire up Claude Code, Codex, SuperWagie, or your production backend in under a minute.</p>
+      </div>
+      <div class="cta-banner-btns">
+        <a class="btn-clay" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-en-cta-signup" data-handoff-intent="register" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-en-cta-signup&amp;intent=register">Get Started Free →</a>
+        <a class="btn-ghost-light" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-cta-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-cta-store">View Plans &amp; Packs</a>
+        <a class="btn-ghost-light" href="/en/docs/">Read Docs</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/brand/llmrouter-symbol-color.svg" alt="LLMRouter" width="22" height="22">
+      <span>Wanliu (LLMRouter) · Unified Foundation Model &amp; Multimodal API Gateway</span>
+    </div>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="/en/">Overview</a>
+      <a data-unihub-handoff="models" data-handoff-state="llmrouter-en-footer-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-en-footer-models">Models &amp; Rates</a>
+      <a href="/en/docs/">Docs</a>
+      <a href="/en/brand/">Brand &amp; Mark</a>
+      <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">UniHub ↗</a>
+      <a href="https://apirouter.quukk.com/en/" target="_blank" rel="noopener noreferrer">APIRouter ↗</a>
+      <a href="https://www.quukk.com/en/products/llmrouter.html" target="_blank" rel="noopener noreferrer">quukk Spec ↗</a>
+      <a class="op-entry" href="/dashboard">Operator Console</a>
+    </nav>
+  </div>
+  <div class="container family-strip" data-quukk-family-homes="1">
+    <strong>quukk Products &amp; Platforms:</strong>
+    <a href="https://www.quukk.com/en/" target="_blank" rel="noopener noreferrer">quukk</a>
+    <a href="https://www.superwagie.com/en/" target="_blank" rel="noopener noreferrer">SuperWagie</a>
+    <a href="https://agentwiki.quukk.com/" target="_blank" rel="noopener noreferrer">AgentWiki</a>
+    <a href="https://www.xuangene.com/" target="_blank" rel="noopener noreferrer">XuanGene</a>
+    <a href="https://knowisp.quukk.com/" target="_blank" rel="noopener noreferrer">Knowisp</a>
+    <a href="https://agentsbb.quukk.com/en/" target="_blank" rel="noopener noreferrer">AgentsBB</a>
+    <a href="https://tender.quukk.com/" target="_blank" rel="noopener noreferrer">Tender Radar</a>
+    <a href="https://biddinginfo.quukk.com/" target="_blank" rel="noopener noreferrer">BiddingInfo</a>
+    <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">UniHub</a>
+    <a href="https://apirouter.quukk.com/en/" target="_blank" rel="noopener noreferrer">APIRouter</a>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.proto-tab[data-proto]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var mode = btn.getAttribute('data-proto');
+    document.querySelectorAll('.proto-tab').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    ['openai', 'anthropic', 'multimodal'].forEach(function (key) {
+      var panel = document.getElementById('proto-panel-' + key);
+      if (panel) panel.style.display = key === mode ? '' : 'none';
+    });
+  });
+});
+
+(function () {
+  var activeFilter = 'all';
+  var searchEl = document.getElementById('mod-search');
+  var cards = document.querySelectorAll('#modality-grid .modality-card');
+  function applyModFilter() {
+    var q = ((searchEl && searchEl.value) || '').trim().toLowerCase();
+    cards.forEach(function (card) {
+      var cat = card.getAttribute('data-mod-cat') || '';
+      var kw = (card.getAttribute('data-mod-keywords') || '').toLowerCase();
+      var txt = (card.textContent || '').toLowerCase();
+      var matchCat = activeFilter === 'all' || cat === activeFilter;
+      var matchQ = !q || kw.indexOf(q) !== -1 || txt.indexOf(q) !== -1;
+      card.style.display = (matchCat && matchQ) ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-mod-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeFilter = btn.getAttribute('data-mod-filter') || 'all';
+      document.querySelectorAll('[data-mod-filter]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      applyModFilter();
+    });
+  });
+  if (searchEl) searchEl.addEventListener('input', applyModFilter);
+})();
+
+document.querySelectorAll('.model-chip[data-copy-model]').forEach(function (chip) {
+  chip.addEventListener('click', function () {
+    var modelId = chip.getAttribute('data-copy-model');
+    if (modelId && navigator.clipboard) {
+      navigator.clipboard.writeText(modelId).then(function () {
+        var prev = chip.innerHTML;
+        chip.textContent = '✓ Copied ' + modelId;
+        setTimeout(function () { chip.innerHTML = prev; }, 1200);
+      });
+    }
+  });
+});
+
+document.querySelectorAll('[data-qs-tab]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var target = btn.getAttribute('data-qs-tab');
+    document.querySelectorAll('[data-qs-tab]').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    document.querySelectorAll('[data-qs-pane]').forEach(function (p) {
+      p.classList.toggle('active', p.getAttribute('data-qs-pane') === target);
+    });
+  });
+});
+
+(function () {
+  var PLACEHOLDER = 'uh_live_your_unihub_api_key';
+  var keyInput = document.getElementById('local-api-key');
+  var resetBtn = document.getElementById('reset-api-key');
+  var templates = [];
+  document.querySelectorAll('pre[data-key-template]').forEach(function (el) {
+    templates.push({ el: el, raw: el.textContent });
+  });
+  function renderSnippets() {
+    var val = ((keyInput && keyInput.value) || '').trim() || PLACEHOLDER;
+    templates.forEach(function (item) {
+      item.el.textContent = item.raw.replace(/__API_KEY__/g, val);
+    });
+  }
+  renderSnippets();
+  if (keyInput) keyInput.addEventListener('input', renderSnippets);
+  if (resetBtn) resetBtn.addEventListener('click', function () {
+    if (keyInput) keyInput.value = '';
+    renderSnippets();
+  });
+})();
+
+document.querySelectorAll('.copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var pre = btn.parentElement.querySelector('pre');
+    if (pre && navigator.clipboard) {
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        var orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = orig; }, 1200);
+      });
+    }
+  });
+});
+
+(function () {
+  var DEFAULT_ORIGIN = 'https://unihub.quukk.com';
+  var DEFAULT_APP_ID = 'b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab';
+  var ALLOWED_ORIGINS = {
+    'https://llmrouter.quukk.com': true,
+    'http://127.0.0.1:3000': true,
+    'http://localhost:3000': true
+  };
+  var REF_KEY = 'unihub_partner_ref';
+
+  function captureRef() {
+    var m = (new URLSearchParams(window.location.search).get('ref') || '').trim();
+    if (/^[A-Za-z0-9]{6,16}$/.test(m)) {
+      var up = m.toUpperCase();
+      try { window.sessionStorage.setItem(REF_KEY, up); } catch (e) {}
+      return up;
+    }
+    try {
+      var s = (window.sessionStorage.getItem(REF_KEY) || '').trim();
+      if (/^[A-Za-z0-9]{6,16}$/.test(s)) return s.toUpperCase();
+    } catch (e) {}
+    return '';
+  }
+
+  function resolveReturnUri() {
+    var orig = window.location.origin;
+    if (!ALLOWED_ORIGINS[orig]) return 'https://llmrouter.quukk.com/';
+    return orig + '/';
+  }
+
+  function syncHandoffLinks(hubOrigin, appId) {
+    var ref = captureRef();
+    var redirectUri = resolveReturnUri();
+    var base = (hubOrigin || DEFAULT_ORIGIN).replace(/\/+$/, '');
+    var aid = appId || DEFAULT_APP_ID;
+    document.querySelectorAll('a[data-unihub-handoff]').forEach(function (el) {
+      var action = el.getAttribute('data-unihub-handoff') || 'issue_key';
+      var state = el.getAttribute('data-handoff-state') || ('llmrouter-en-' + action);
+      var intent = el.getAttribute('data-handoff-intent') || '';
+      var q = new URLSearchParams({
+        app_id: aid,
+        redirect_uri: redirectUri,
+        action: action,
+        state: state
+      });
+      if (intent === 'register') q.set('intent', 'register');
+      if (ref) q.set('ref', ref);
+      el.setAttribute('href', base + '/handoff?' + q.toString());
+    });
+  }
+
+  syncHandoffLinks(DEFAULT_ORIGIN, DEFAULT_APP_ID);
+})();
+</script>
+</body>
+</html>

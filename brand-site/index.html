@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万流 LLMRouter｜统一大模型与多模态推理 API 网关</title>
+<meta name="description" content="万流（LLMRouter）是 quukk 旗下统一的大模型与多模态推理 API 网关。兼容 OpenAI、Responses 与 Anthropic Messages 协议，覆盖对话推理、AI 编程高速专线、向量重排、视觉生图视频、PaddleOCR-VL-1.8 版面解析与语音全模态，凭一把归一（UniHub）uh_live_* 令牌通行，二阶段预扣核销且异常零扣费。">
+<meta name="keywords" content="万流,LLMRouter,大模型API网关,统一AI网关,Claude Code接入,Codex接入,DeepSeek API,Qwen API,Kimi Code,PaddleOCR-VL-1.8,归一UniHub,quukk">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#AA603F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://llmrouter.quukk.com/">
+<link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/">
+<link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="万流 LLMRouter">
+<meta property="og:title" content="万流 LLMRouter｜统一大模型与多模态推理 API 网关">
+<meta property="og:description" content="多种模型源流，汇入一个标准入口。一把归一 uh_live_* 令牌统一调用对话编程、向量重排、生图视频、文档 OCR 与语音全模态模型。">
+<meta property="og:url" content="https://llmrouter.quukk.com/">
+<meta property="og:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="万流 LLMRouter 统一大模型与多模态 API 网关">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="万流 LLMRouter｜统一大模型与多模态推理 API 网关">
+<meta name="twitter:description" content="多种模型源流，汇入一个标准入口。兼容 OpenAI / Responses / Anthropic 协议，联动归一账本精确结算。">
+<meta name="twitter:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
+<meta name="twitter:image:alt" content="万流 LLMRouter">
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://llmrouter.quukk.com/#organization",
+      "name": "LLMRouter",
+      "alternateName": "万流",
+      "url": "https://llmrouter.quukk.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://llmrouter.quukk.com/brand/llmrouter-symbol-color.svg",
+        "width": 256,
+        "height": 256
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "quukk",
+        "url": "https://www.quukk.com/"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://llmrouter.quukk.com/#website",
+      "name": "万流 LLMRouter",
+      "url": "https://llmrouter.quukk.com/",
+      "inLanguage": ["zh-CN", "en"],
+      "publisher": { "@id": "https://llmrouter.quukk.com/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://llmrouter.quukk.com/#software",
+      "name": "万流 LLMRouter",
+      "alternateName": ["万流", "LLMRouter"],
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web, REST API, SSE, WebSocket",
+      "url": "https://llmrouter.quukk.com/",
+      "description": "面向 AI 智能体与产研团队的统一大模型与多模态推理 API 网关，支持 OpenAI Chat / Responses 与 Anthropic Messages 协议，联动归一（UniHub）完成应用级鉴权与二阶段精确 Token 计量。",
+      "featureList": [
+        "OpenAI /v1/chat/completions、/v1/responses 与 Anthropic /v1/messages 多协议原生同源",
+        "覆盖对话推理、AI 编程高速专线、向量重排、生图视频、PaddleOCR-VL-1.8 文档解析与语音 6 大生产模态",
+        "多上游通道健康探测、高低速分层与故障无感切流",
+        "联动归一 UniHub 的 uh_live_* 密钥鉴权、按量积分包与订阅双轨计费及异常零扣费保护"
+      ],
+      "provider": { "@id": "https://llmrouter.quukk.com/#organization" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="header-left">
+      <a class="brand-link" href="/" aria-label="万流 LLMRouter 首页">
+        <img src="/brand/llmrouter-logo-cn-color.svg" alt="万流 · LLMRouter" width="123" height="28">
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="/" aria-current="page">产品概览</a>
+        <a href="#models">模型与模态</a>
+        <a href="#quickstart">极简接入</a>
+        <a href="#pricing">套餐与费率</a>
+        <a href="/docs">开发文档</a>
+        <a href="/brand/">品牌规范</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="region-pill"><i class="region-dot" aria-hidden="true"></i>CN · CNY (¥)</span>
+      <a class="lang-pill" href="/en/" lang="en" hreflang="en">EN</a>
+      <a class="console-link" data-unihub-handoff="checkout" data-handoff-state="llmrouter-header-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-header-store">购买套餐</a>
+      <a class="btn-cta" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-header-key" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-header-key">获取 API Key</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="eyebrow-dot" aria-hidden="true"></i>quukk 智能组织底座 · 统一大模型与多模态推理网关</span>
+          <h1>多种模型源流，<br><span>汇入一个标准入口。</span></h1>
+          <p>万流（LLMRouter）将主流基座模型的<strong>对话推理、AI 编程高速专线、向量重排、视觉生图视频、版面解析 OCR 与语音能力</strong>收敛为同一套兼容接口。无需分别采购和维护多家上游密钥——凭一把归一（UniHub）<code>uh_live_*</code> 令牌即可直连各类编程智能体与业务系统，逐笔精确计量、异常自动免扣费。</p>
+          <div class="hero-actions">
+            <a class="btn-cta btn-cta-lg" href="#models">浏览模型与模态矩阵 ↓</a>
+            <a class="btn-secondary" href="#quickstart">3 步接入智能体</a>
+            <a class="btn-secondary" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-hero-keys" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-hero-keys">签发 API Key →</a>
+          </div>
+          <div class="hero-points">
+            <span>原生兼容 OpenAI / Responses / Anthropic 协议</span>
+            <span>6 大模态全量开放 · 免订阅按量包即买即用</span>
+            <span>归一二阶段预扣核销 · 报错 100% 自动退费</span>
+          </div>
+
+          <div class="agent-strip" aria-label="已适配的 AI 智能体与开发工具">
+            <span class="agent-strip-label">开箱即连的桌面智能体与 AI 编程工具：</span>
+            <ul class="agent-pills">
+              <li>
+                <a class="agent-pill flagship" href="https://www.superwagie.com/" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/superwagie.png" alt="" width="17" height="17">
+                  <span>犇马 SuperWagie</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#D97757"/><path d="M7.5 16.5L12 7.5L16.5 16.5M9.2 13.5H14.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Claude Code</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#302A25"/><path d="M8 9L11 12L8 15M13 15H16.5" stroke="#F4ECE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Codex CLI</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/workbuddy.svg" alt="" width="17" height="17">
+                  <span>WorkBuddy</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://zcode.z.ai/cn" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/zcode.png" alt="" width="17" height="17">
+                  <span>ZCode</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://qwenwork.cn/" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/qwenwork.png" alt="" width="17" height="17">
+                  <span>千问办公</span>
+                </a>
+              </li>
+              <li>
+                <a class="agent-pill" href="https://www.doubao.com/work" target="_blank" rel="noopener noreferrer">
+                  <img src="/brand/agents/doubao-work.png" alt="" width="17" height="17">
+                  <span>豆包工作</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="terminal-card" aria-label="多协议流式网关调用预览">
+          <div class="terminal-top">
+            <div class="terminal-tabs-wrap" role="tablist" aria-label="协议切换">
+              <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <button type="button" class="proto-tab active" data-proto="openai">OpenAI 流式</button>
+              <button type="button" class="proto-tab" data-proto="anthropic">Anthropic 原生</button>
+              <button type="button" class="proto-tab" data-proto="multimodal">多模态 &amp; OCR</button>
+            </div>
+            <span class="gw-status" id="live-gw-badge">200 OK · SSE</span>
+          </div>
+
+          <div class="terminal-body" id="proto-panel-openai"><pre><span class="tk-dim"># 标准 OpenAI 兼容流式推理（多厂商基座同址切换）</span>
+<span class="tk-cmd">curl</span> -N <span class="tk-url">https://llmrouter.quukk.com/v1/chat/completions</span> \
+  -H <span class="tk-hdr">"Authorization: Bearer uh_live_8f92c1..."</span> \
+  -H <span class="tk-hdr">"Content-Type: application/json"</span> \
+  -d <span class="tk-str">'{
+    "model": "deepseek-v4-pro",
+    "stream": true,
+    "messages": [{"role": "user", "content": "网关容灾要点"}]
+  }'</span>
+
+<span class="tk-ok">HTTP/2 200 OK</span> · <span class="tk-acc">text/event-stream</span>
+data: {"model":"deepseek-v4-pro","delta":"1. 健康探测切流…"}
+data: {"usage":{"prompt_tokens":16,"completion_tokens":128}}
+<span class="tk-ok">✓ 归一账本按实际输入/输出及闲忙时段分项核销</span></pre></div>
+
+          <div class="terminal-body" id="proto-panel-anthropic" style="display:none;"><pre><span class="tk-dim"># 原生 Anthropic Messages 协议（Claude Code 直连）</span>
+<span class="tk-cmd">curl</span> -X POST <span class="tk-url">https://llmrouter.quukk.com/v1/messages</span> \
+  -H <span class="tk-hdr">"x-api-key: uh_live_8f92c1..."</span> \
+  -H <span class="tk-hdr">"anthropic-version: 2023-06-01"</span> \
+  -H <span class="tk-hdr">"Content-Type: application/json"</span> \
+  -d <span class="tk-str">'{
+    "model": "kimi-for-coding-highspeed",
+    "max_tokens": 1024,
+    "messages": [{"role": "user", "content": "排查并发锁竞争"}]
+  }'</span>
+
+<span class="tk-ok">HTTP/2 200 OK</span> · <span class="tk-acc">route: highspeed-coding-lane</span>
+{"type":"message","usage":{"input_tokens":20,"output_tokens":216}}
+<span class="tk-ok">✓ 无需本地转换器，设好 ANTHROPIC_BASE_URL 即刻生效</span></pre></div>
+
+          <div class="terminal-body" id="proto-panel-multimodal" style="display:none;"><pre><span class="tk-dim"># 同一把 uh_live_* 密钥调用向量、视频与 PaddleOCR-VL-1.8</span>
+<span class="tk-cmd">POST</span> <span class="tk-url">https://llmrouter.quukk.com/v1/embeddings</span>
+  → <span class="tk-str">{"model": "text-embedding-v4", "input": ["企业知识切片"]}</span>
+
+<span class="tk-cmd">POST</span> <span class="tk-url">https://llmrouter.quukk.com/v1/videos</span>
+  → <span class="tk-str">{"model": "wan3.0-video-prime", "prompt": "暖陶流线汇聚"}</span>
+
+<span class="tk-cmd">POST</span> <span class="tk-url">https://llmrouter.quukk.com/v1/ocr/parse</span>
+  → <span class="tk-str">model="PaddleOCR-VL-1.8"</span> · <span class="tk-acc">file=@report.pdf</span>
+
+<span class="tk-ok">✓ 同步与异步任务统一预扣保护，失败 100% 自动退回积分</span></pre></div>
+
+          <div class="terminal-foot">
+            <div class="terminal-metric">
+              <small>原生兼容协议</small>
+              <strong>OpenAI / Anthropic</strong>
+            </div>
+            <div class="terminal-metric">
+              <small>生产计量模态</small>
+              <strong>6 大全栈模态</strong>
+            </div>
+            <div class="terminal-metric">
+              <small>账本结算保护</small>
+              <strong>异常 100% 秒退</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="confluence-section" aria-label="万流三路汇流网关拓扑">
+    <div class="container">
+      <div class="confluence-card">
+        <div class="cf-col">
+          <span class="cf-tag">1 · 多源模型流</span>
+          <h3>异构厂商与多模态上游</h3>
+          <div class="cf-stream-list">
+            <div class="cf-stream-item"><span>对话推理与编程专线</span><small>Chat / Code</small></div>
+            <div class="cf-stream-item"><span>向量重排与文档 OCR</span><small>RAG / VLM</small></div>
+            <div class="cf-stream-item"><span>生图视频与实时语音</span><small>Media / Speech</small></div>
+          </div>
+        </div>
+
+        <div class="cf-svg-bridge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180">
+            <path fill="#EFE5D8" d="M16 20H68C122 20 132 76 196 76H240V104H196C132 104 122 160 68 160H16V134H68C110 134 126 107 160 98C134 100 112 104 92 104H16V76H68C112 76 130 94 160 94C122 86 108 46 68 46H16Z"/>
+            <path fill="#AA603F" d="M24 24H72C124 24 130 76 196 76H232V104H196C130 104 124 156 72 156H24V130H72C115 130 132 106 164 98C138 99 116 104 96 104H24V76H72C116 76 134 94 164 94C126 86 112 50 72 50H24Z"/>
+          </svg>
+          <span>三路汇流 · 无感切流</span>
+        </div>
+
+        <div class="cf-col">
+          <span class="cf-tag">2 · 智能路由喉道</span>
+          <h3>通道健康探测与速率治理</h3>
+          <p>实时跟踪上游通道可用性、首字延迟与并发水位；支持同系列模型标准/高速（Highspeed）分层调度，单通道抖动自动平滑切流，下游调用方零感知。</p>
+        </div>
+
+        <div class="cf-col outlet">
+          <span class="cf-tag">3 · 单一兼容出口</span>
+          <h3>一把令牌 + 归一账本核销</h3>
+          <p>统一经 <code>llmrouter.quukk.com</code> 标准接口输出，与<strong>归一（UniHub）</strong>个人及企业团队钱包实时联动，完成 <code>Hold → Settle</code> 精确结算。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="models">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>六大生产模态与路由矩阵</h2>
+          <p>所有已发布模型均对按量积分包与订阅用户<strong>无锁开放</strong>。点击任意规范模型 ID 即可一键复制并填入您的 Agent 或 SDK 配置。</p>
+        </div>
+        <a class="btn-secondary" data-unihub-handoff="models" data-handoff-state="llmrouter-models-catalog" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-models-catalog">查看实时模型目录与分项单价 →</a>
+      </div>
+
+      <div class="catalog-search-row">
+        <div class="filter-tabs" role="tablist" aria-label="模态分类筛选">
+          <button type="button" class="filter-btn active" data-mod-filter="all">全部模态 (6)</button>
+          <button type="button" class="filter-btn" data-mod-filter="chat">对话与深度推理</button>
+          <button type="button" class="filter-btn" data-mod-filter="coding">AI 编程高速专线</button>
+          <button type="button" class="filter-btn" data-mod-filter="rag">向量与语义重排</button>
+          <button type="button" class="filter-btn" data-mod-filter="vision">视觉生图与视频</button>
+          <button type="button" class="filter-btn" data-mod-filter="doc-audio">文档 OCR 与语音</button>
+        </div>
+        <div class="search-input-wrap">
+          <input type="search" class="search-input" id="mod-search" placeholder="搜索模型 ID 或模态（如 deepseek、kimi、OCR）" aria-label="搜索模型与模态">
+        </div>
+      </div>
+
+      <div class="modality-grid" id="modality-grid">
+        <article class="modality-card featured" data-mod-cat="chat" data-mod-keywords="deepseek qwen kimi glm 对话 推理 chat completions responses 闲忙分时">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">模态 01 · 旗舰主力</span>
+                <span class="badge-proto">POST /v1/chat/completions</span>
+                <span class="badge-proto">/v1/responses</span>
+              </div>
+              <span class="mod-unit-pill">按输入/输出 Token 计量</span>
+            </div>
+            <h3>通用对话与深度思维链推理</h3>
+            <p>汇聚主流旗舰推理基座，完整支持 SSE 流式输出、多轮工具调用（Function Calling）与 JSON 结构化输出；其中 DeepSeek 系列原生支持官方闲忙时段动态分项计费。</p>
+            <span class="model-chips-label">代表规范模型 ID（点击复制）：</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="deepseek-v4-pro">deepseek-v4-pro <small>旗舰推理</small></button>
+              <button type="button" class="model-chip" data-copy-model="deepseek-flash">deepseek-flash <small>V4.1 极速</small></button>
+              <button type="button" class="model-chip" data-copy-model="qwen3.8-max">qwen3.8-max</button>
+              <button type="button" class="model-chip" data-copy-model="kimi-k3.1-pro">kimi-k3.1-pro</button>
+              <button type="button" class="model-chip" data-copy-model="glm-5.3-flash">glm-5.3-flash</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>兼容协议：<code>OpenAI SDK</code> · <code>Responses API</code></span>
+            <span>支持平滑兼容别名自动归一</span>
+          </div>
+        </article>
+
+        <article class="modality-card featured" data-mod-cat="coding" data-mod-keywords="coding claude code codex kimi highspeed 编程 代码 anthropic messages superwagie">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">模态 02 · 编程专线</span>
+                <span class="badge-proto">POST /v1/messages</span>
+                <span class="badge-proto">/v1/responses</span>
+              </div>
+              <span class="mod-unit-pill">低首字延迟 · 高吞吐</span>
+            </div>
+            <h3>Agent 编程与 Highspeed 高速通道</h3>
+            <p>面向仓库级代码重构、终端自动执行与长上下文补全场景专门优化，提供标准与 Highspeed 高速双档位，原生适配 Claude Code（<code>/v1/messages</code>）、Codex 与犇马工作台。</p>
+            <span class="model-chips-label">代表规范模型 ID（点击复制）：</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="kimi-k2.7-code">kimi-k2.7-code <small>代码专精</small></button>
+              <button type="button" class="model-chip" data-copy-model="kimi-for-coding-highspeed">kimi-for-coding-highspeed <small>高速专线</small></button>
+              <button type="button" class="model-chip" data-copy-model="k3.1-pro-highspeed">k3.1-pro-highspeed</button>
+              <button type="button" class="model-chip" data-copy-model="deepseek-v4-pro">deepseek-v4-pro</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>直连环境变量：<code>ANTHROPIC_BASE_URL</code> · <code>OPENAI_BASE_URL</code></span>
+            <span>支持 WebSocket Responses</span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="rag" data-mod-keywords="embedding rerank 向量 重排 rag 检索 text-embedding-v4 gte-rerank-v2 qwen3-vl-embedding">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">模态 03 · 知识检索</span>
+                <span class="badge-proto">POST /v1/embeddings</span>
+                <span class="badge-proto">/v1/rerank</span>
+              </div>
+              <span class="mod-unit-pill">RAG 知识库底座</span>
+            </div>
+            <h3>文本/多模态向量化与语义精排</h3>
+            <p>提供高维稠密文本向量、图文跨模态联合表征与二阶段语义重排（Rerank）接口，支撑天枢 AgentWiki、灵犀 Knowisp 及企业私有知识库的高召回检索。</p>
+            <span class="model-chips-label">代表规范模型 ID（点击复制）：</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="text-embedding-v4">text-embedding-v4</button>
+              <button type="button" class="model-chip" data-copy-model="qwen3-vl-embedding">qwen3-vl-embedding <small>图文多模态</small></button>
+              <button type="button" class="model-chip" data-copy-model="gte-rerank-v2">gte-rerank-v2 <small>语义重排</small></button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>端点：<code>/v1/embeddings</code> · <code>/v1/multimodal/embeddings</code> · <code>/v1/rerank</code></span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="vision" data-mod-keywords="image video 生图 视频 seedream seedance wan3.0 qwen-image generations">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">模态 04 · 视觉创作</span>
+                <span class="badge-proto">/v1/images/*</span>
+                <span class="badge-proto">/v1/videos</span>
+              </div>
+              <span class="mod-unit-pill">按张 / 视频任务</span>
+            </div>
+            <h3>高清视觉生图与异步视频生成</h3>
+            <p>统一封装文生图、图像编辑以及长耗时异步视频生成任务生命周期（提交、状态查询与内容拉取），异步生成失败自动全额释放预扣积分。</p>
+            <span class="model-chips-label">代表规范模型 ID（点击复制）：</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="doubao-seedream-5-5-261028">doubao-seedream-5-5-261028</button>
+              <button type="button" class="model-chip" data-copy-model="qwen-image-3.0-pro">qwen-image-3.0-pro</button>
+              <button type="button" class="model-chip" data-copy-model="wan3.0-video-prime">wan3.0-video-prime</button>
+              <button type="button" class="model-chip" data-copy-model="doubao-seedance-2-5-flash-261115">doubao-seedance-2-5-flash-261115</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>端点：<code>/v1/images/generations</code> · <code>/v1/videos</code> · <code>/v1/videos/{id}/content</code></span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="doc-audio" data-mod-keywords="ocr pdf 版面解析 文档识别 paddleocr PaddleOCR-VL-1.8 PaddleOCR-VL-1.6 markdown">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">模态 05 · 文档解析</span>
+                <span class="badge-proto">POST /v1/ocr/parse</span>
+                <span class="badge-proto">/api/v2/ocr/jobs</span>
+              </div>
+              <span class="mod-unit-pill">按页精确核销</span>
+            </div>
+            <h3>复杂版面解析与文档 VLM OCR</h3>
+            <p>内置原生 PaddleOCR-VL 视觉语言文档解析任务引擎，精准提取扫描件 PDF、多栏学术论文、财务报表与跨页表格，输出可直接入库的结构化 Markdown 与 JSON。</p>
+            <span class="model-chips-label">代表规范模型 ID（点击复制）：</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="PaddleOCR-VL-1.8">PaddleOCR-VL-1.8 <small>最新主力</small></button>
+              <button type="button" class="model-chip" data-copy-model="PaddleOCR-VL-1.6">PaddleOCR-VL-1.6 <small>平滑兼容</small></button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>支持同步解析与大文档异步作业签名结果拉取</span>
+          </div>
+        </article>
+
+        <article class="modality-card" data-mod-cat="doc-audio" data-mod-keywords="audio speech tts asr 语音合成 语音转写 transcriptions qwen3-tts doubao-asr">
+          <div>
+            <div class="mod-top">
+              <div class="mod-badges">
+                <span class="badge-live">模态 06 · 实时语音</span>
+                <span class="badge-proto">/v1/audio/speech</span>
+                <span class="badge-proto">/transcriptions</span>
+              </div>
+              <span class="mod-unit-pill">TTS / ASR 交互</span>
+            </div>
+            <h3>自然语音合成（TTS）与录音转写（ASR）</h3>
+            <p>遵循标准 OpenAI Audio 接口规范，为数字员工播报、会议纪要转写与多模态语音助手提供高自然度流式语音合成与多语种高精度识别能力。</p>
+            <span class="model-chips-label">代表规范模型 ID（点击复制）：</span>
+            <div class="model-chips">
+              <button type="button" class="model-chip" data-copy-model="qwen3-tts-flash">qwen3-tts-flash</button>
+              <button type="button" class="model-chip" data-copy-model="qwen3-asr-flash">qwen3-asr-flash</button>
+              <button type="button" class="model-chip" data-copy-model="doubao-tts">doubao-tts</button>
+              <button type="button" class="model-chip" data-copy-model="doubao-asr">doubao-asr</button>
+            </div>
+          </div>
+          <div class="mod-endpoints-strip">
+            <span>端点：<code>/v1/audio/speech</code> · <code>/v1/audio/transcriptions</code></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="quickstart">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>三步极简接入与专属配置生成</h2>
+          <p>无需改动现有 SDK 业务代码——将 Base URL 指向 <code>https://llmrouter.quukk.com/v1</code>（或 Anthropic 根地址），填入一把 <code>uh_live_*</code> 密钥即可跑通。</p>
+        </div>
+        <a class="btn-secondary" href="/docs">阅读完整接入文档与排障手册 →</a>
+      </div>
+
+      <div class="quickstart-card">
+        <div class="qs-steps-grid">
+          <div class="qs-step">
+            <span class="qs-step-num">STEP 1 · 签发令牌</span>
+            <h3>获取一把 <code>uh_live_*</code> 密钥</h3>
+            <p>前往归一（UniHub）一键登录，按需购买 <strong>¥29 / 2,000 积分</strong>免月租体验包或 <strong>¥39/月</strong> 起订阅套餐，签发万流专属密钥。</p>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">STEP 2 · 配置连接地址</span>
+            <h3>指向万流标准协议端点</h3>
+            <p>OpenAI 兼容工具填入 <code>https://llmrouter.quukk.com/v1</code>；Claude Code 填入根地址 <code>https://llmrouter.quukk.com</code>，零本地代理依赖。</p>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">STEP 3 · 选择模型调用</span>
+            <h3>切换模型仅需改一行 ID</h3>
+            <p>通过 <code>GET /v1/models</code> 随时查询当前密钥可用的已定价模型清单，在归一账本实时查看逐笔 Token 消耗与余额明细。</p>
+          </div>
+        </div>
+
+        <div class="key-helper-bar">
+          <div class="key-helper-label">
+            一键替换您的专属接入片段（可选）
+            <small>粘贴您的 <code>uh_live_...</code> 密钥后，下方 5 种工具配置将实时自动替换；仅在本地浏览器内存中处理，绝不上传服务器。</small>
+          </div>
+          <div class="key-helper-controls">
+            <input type="text" class="key-input" id="local-api-key" placeholder="粘贴 uh_live_... 自动生成可复制配置" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn-mini" id="reset-api-key">恢复示例</button>
+          </div>
+        </div>
+
+        <div class="qs-tab-bar" role="tablist" aria-label="工具接入方式切换">
+          <button type="button" class="qs-tab-btn active" data-qs-tab="claude">Claude Code</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="codex">Codex CLI / Cursor</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="superwagie">犇马 SuperWagie</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="python">Python OpenAI SDK</button>
+          <button type="button" class="qs-tab-btn" data-qs-tab="curl">终端 cURL 10 秒自检</button>
+        </div>
+
+        <div class="qs-pane active" data-qs-pane="claude">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">复制命令</button>
+<pre data-key-template>export ANTHROPIC_BASE_URL="https://llmrouter.quukk.com"
+export ANTHROPIC_AUTH_TOKEN="__API_KEY__"
+export ANTHROPIC_MODEL="kimi-for-coding-highspeed"
+
+claude</pre>
+          </div>
+          <div class="qs-where-list">
+            <div class="qs-where-item"><strong>原生 /v1/messages 路由</strong>万流直接处理 Anthropic Messages 报文与工具流式响应，无需安装任何第三方中转脚本。</div>
+            <div class="qs-where-item"><strong>推荐编程模型</strong>日常高吞吐重构推荐 <code>kimi-for-coding-highspeed</code> 或 <code>kimi-k2.7-code</code>；深度架构分析可切至 <code>deepseek-v4-pro</code>。</div>
+            <div class="qs-where-item"><strong>持久化配置</strong>可将上述三行写入 <code>~/.zshrc</code> 或项目的 <code>.claude/settings.local.json</code> 环境变量中。</div>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="codex">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">复制配置</button>
+<pre data-key-template># 环境变量方式（适用于 Codex CLI / OpenAI 兼容客户端 / Aider / Continue）
+export OPENAI_BASE_URL="https://llmrouter.quukk.com/v1"
+export OPENAI_API_KEY="__API_KEY__"
+
+# Cursor / IDE 自定义模型设置：
+# Override OpenAI Base URL: https://llmrouter.quukk.com/v1
+# API Key: __API_KEY__
+# Model ID: deepseek-v4-pro 或 kimi-k2.7-code</pre>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="superwagie">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">复制连接信息</button>
+<pre data-key-template>方式 A（推荐）：打开犇马 SuperWagie 桌面端 → 登录同一归一（UniHub）账号，即可自动同步云端托管模型与共享额度，零手动填表。
+
+方式 B（手动绑定独立密钥）：
+API 网关地址 (Base URL): https://llmrouter.quukk.com/v1
+API 密钥 (Bearer Token): __API_KEY__
+主力模型 ID: deepseek-v4-pro / qwen3.8-max / kimi-k2.7-code</pre>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="python">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">复制代码</button>
+<pre data-key-template>from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://llmrouter.quukk.com/v1",
+    api_key="__API_KEY__",
+)
+
+resp = client.chat.completions.create(
+    model="deepseek-v4-pro",
+    messages=[{"role": "user", "content": "用三句话总结统一大模型网关的工程价值"}],
+)
+print(resp.choices[0].message.content)</pre>
+          </div>
+        </div>
+
+        <div class="qs-pane" data-qs-pane="curl">
+          <div class="code-block" style="margin-top:0;">
+            <button type="button" class="copy-btn">复制命令</button>
+<pre data-key-template># 1. 列出当前密钥可调用的全部已定价模型
+curl -sS https://llmrouter.quukk.com/v1/models \
+  -H "Authorization: Bearer __API_KEY__"
+
+# 2. 发起一次最小对话连通性验证
+curl -sS https://llmrouter.quukk.com/v1/chat/completions \
+  -H "Authorization: Bearer __API_KEY__" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepseek-flash","messages":[{"role":"user","content":"ping"}]}'</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>按量积分包与订阅套餐双轨计费</h2>
+          <p>依托归一（UniHub）统一账本结算（中国区基准 <code>200 积分 = ¥1.00</code> 算力基准），既支持零月租即买即用，也提供高性价比个人订阅与企业团队共享池。</p>
+        </div>
+        <a class="btn-secondary" data-unihub-handoff="models" data-handoff-state="llmrouter-pricing-rates" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-pricing-rates">查询各模型实时分项费率 →</a>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card">
+          <div>
+            <span class="price-kicker">灵活免订阅 · 即买即用</span>
+            <h3>按量 Token 积分包</h3>
+            <div class="price-headline">¥29 起 <small>· 2,000 积分（会员 ¥23）</small></div>
+            <p>无需绑定月费，购包后立即解锁全部对话、编程、向量、生图视频、OCR 与语音模型；在订会员加购享 <strong>7.9 ~ 8.7 折</strong>专属优惠。</p>
+            <div class="tier-rows">
+              <div class="tier-row"><strong>2,000 积分（30 天）</strong><span>¥29 / 会员 ¥23</span></div>
+              <div class="tier-row"><strong>1 万积分（90 天）</strong><span>¥128 / 会员 ¥105</span></div>
+              <div class="tier-row"><strong>5 万积分（365 天）</strong><span>¥598 / 会员 ¥498</span></div>
+              <div class="tier-row"><strong>20 万积分（365 天）</strong><span>¥2,280 / 会员 ¥1,980</span></div>
+            </div>
+          </div>
+          <a class="btn-secondary" style="justify-content:center;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-pricing-packs" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-pricing-packs">选购按量积分包 →</a>
+        </article>
+
+        <article class="pricing-card highlight">
+          <div>
+            <span class="price-kicker">高频开发主力 · 连续包月更省</span>
+            <h3>个人定额订阅套餐</h3>
+            <div class="price-headline">¥39 / 月起 <small>· 连续订阅赠积分</small></div>
+            <p>按周期自动发放高性价比额度，解锁更高并发通道、最多 50 个独立应用密钥与长达 365 天调用审计留存，随时支持平滑升档折算。</p>
+            <div class="tier-rows">
+              <div class="tier-row"><strong>Plus · 3,000 积分/月</strong><span>¥39/月 · ¥459/年</span></div>
+              <div class="tier-row"><strong>Pro · 10,000 积分/月</strong><span>¥129/月 · ¥1,520/年</span></div>
+              <div class="tier-row"><strong>Max · 30,000 积分/月</strong><span>¥389/月 · ¥4,560/年</span></div>
+            </div>
+          </div>
+          <a class="btn-cta" style="justify-content:center;padding:10px 18px;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-pricing-sub" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-pricing-sub">订阅个人套餐 →</a>
+        </article>
+
+        <article class="pricing-card">
+          <div>
+            <span class="price-kicker">产研团队治理 · 额度池共享</span>
+            <h3>企业团队席位与共享池</h3>
+            <div class="price-headline">¥168 / 席 <small>· 每月（年付 ¥1,800）</small></div>
+            <p>每席位每月发放 <strong>12,000 积分</strong>（含共享池配额），支持为不同业务线、CI 流水线与研发成员分配独立子密钥、周期限额与统一对账发票。</p>
+            <div class="tier-rows">
+              <div class="tier-row"><strong>每席月度额度</strong><span>12,000 积分/席</span></div>
+              <div class="tier-row"><strong>活跃 API Key 上限</strong><span>100 个独立密钥</span></div>
+              <div class="tier-row"><strong>团队加量包（5万 / 20万）</strong><span>¥528 / ¥1,980</span></div>
+            </div>
+          </div>
+          <a class="btn-secondary" style="justify-content:center;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-pricing-enterprise" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-pricing-enterprise">开通企业团队方案 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>为什么将多品牌模型接入收敛到万流？</h2>
+          <p>把琐碎的多厂商协议适配、通道容灾与成本分摊沉淀为稳定的公共网关层，让应用团队专注业务本身。</p>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <div class="pillar-icon">多协议同源</div>
+          <h3>OpenAI / Responses / Anthropic 零改造直连</h3>
+          <p>同一网关原生兼容 <code>/v1/chat/completions</code>、<code>/v1/responses</code>（含 WebSocket）与 <code>/v1/messages</code>，同时覆盖向量、重排、生图视频、OCR 与语音端点，彻底告别维护多套本地协议转换脚本。</p>
+          <div class="pillar-tags">
+            <code>POST /v1/chat/completions</code>
+            <code>POST /v1/responses</code>
+            <code>POST /v1/messages</code>
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">高可用路由</div>
+          <h3>多通道健康度调度与 Highspeed 分层</h3>
+          <p>网关持续评估上游各通道的响应耗时与错误率，支持标准路由与高速编程专线（Highspeed）分级供给；当单一上游发生限流或波动时平滑切流至灾备通道，保障生产连续性。</p>
+          <div class="pillar-tags">
+            <code>自动健康度探测</code>
+            <code>Highspeed 编程专线</code>
+            <code>兼容别名无缝映射</code>
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">二阶段核销</div>
+          <h3>归一双账本精确计量与失败 100% 免扣费</h3>
+          <p>与归一（UniHub）账本执行严格的 <code>Hold → Settle / Release</code> 协议：按实际输入/输出 Token（含闲忙分时）或文档页数/视频任务核销；上游超时、拒绝或异步作业失败立即自动退回预扣积分。</p>
+          <div class="pillar-tags">
+            <code>Hold → Settle 账本</code>
+            <code>DeepSeek 闲忙分时</code>
+            <code>异常自动 Release</code>
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">企业级治理</div>
+          <h3>应用级密钥隔离、秒级吊销与审计可观测</h3>
+          <p>彻底摒弃分散裸奔的上游厂商私钥。按项目或成员签发独立的 <code>uh_live_*</code> 令牌，密钥吊销实时同步至网关边缘，每笔调用的模型版本、Token 明细与积分消耗全程可查。</p>
+          <div class="pillar-tags">
+            <code>uh_live_* 作用域隔离</code>
+            <code>吊销实时同步</code>
+            <code>个人 / 企业双钱包</code>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="ecosystem">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>「一 · 百 · 万」支撑底座协同分工</h2>
+          <p>三座基础设施各司其职：归一管统一身份与账本，万流管大模型与多模态推理，百源提供多领域商业数据 API 与 MCP 工具产品。</p>
+        </div>
+      </div>
+
+      <div class="trio-grid">
+        <a class="trio-card" href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="trio-top">
+              <span class="trio-badge" style="background:#E6F2F4;color:#027F92;">统一账户与共享账本</span>
+              <span style="font-size:13px;color:var(--muted);">unihub.quukk.com ↗</span>
+            </div>
+            <h3>归一 UniHub</h3>
+            <p>提供跨生态单点登录、个人与企业双账本钱包、团队席位配额管控，以及签发管理通行全网关的 <code>uh_live_*</code> API Key。</p>
+          </div>
+          <span class="trio-foot" style="color:#027F92;">前往签发令牌与管理钱包 →</span>
+        </a>
+
+        <div class="trio-card current">
+          <div>
+            <div class="trio-top">
+              <span class="trio-badge" style="background:var(--tint);color:var(--accent-dark);">当前站点 · 大模型推理网关</span>
+              <span style="font-size:13px;color:var(--accent-dark);font-weight:600;">llmrouter.quukk.com</span>
+            </div>
+            <h3>万流 LLMRouter</h3>
+            <p>将主流对话推理、AI 编程、文本向量、重排、生图视频、文档 OCR 与语音模型收敛为单一标准接口，集中完成智能路由与逐笔 Token 计量。</p>
+          </div>
+          <span class="trio-foot">6 大生产模态 · 三大主流协议同源直连</span>
+        </div>
+
+        <a class="trio-card" href="https://apirouter.quukk.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="trio-top">
+              <span class="trio-badge" style="background:#E6F5F1;color:#0D6B55;">商业数据与 MCP 工具网关</span>
+              <span style="font-size:13px;color:var(--muted);">apirouter.quukk.com ↗</span>
+            </div>
+            <h3>百源 APIRouter</h3>
+            <p>按独立产品套件封装全国招投标、企业商机等商业数据与行业工具，提供标准化 REST API（<code>/v1/*</code>）与隔离式 MCP 服务（<code>/mcp/*</code>）。</p>
+          </div>
+          <span class="trio-foot" style="color:#0D6B55;">探索百源商业数据与 MCP 产品 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>典型应用场景与生态落地</h2>
+          <p>万流既服务外部独立开发者与企业研发团队，也是 quukk 全系智能应用的生产推理底座。</p>
+        </div>
+      </div>
+
+      <div class="apps-grid">
+        <a class="app-card" href="https://www.superwagie.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <h3>犇马 SuperWagie 桌面工作台</h3>
+            <p>依托万流多模型推理与高速编程通道，在本地桌面工作台中协同完成代码编写、文档深度加工、多步业务自动化与团队经验沉淀。</p>
+          </div>
+          <span class="app-meta">访问 superwagie.com ↗</span>
+        </a>
+        <a class="app-card" href="https://agentwiki.quukk.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <h3>天枢 AgentWiki 人机协同知识库</h3>
+            <p>调用万流 <code>text-embedding-v4</code>、<code>gte-rerank-v2</code> 与 <code>PaddleOCR-VL-1.8</code>，将复杂 PDF 与项目资料转化为结构化知识图谱与高召回问答底座。</p>
+          </div>
+          <span class="app-meta">访问 agentwiki.quukk.com ↗</span>
+        </a>
+        <a class="app-card" href="https://knowisp.quukk.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <h3>灵犀 Knowisp 与企业自研系统</h3>
+            <p>业务后端仅需接入一套标准 OpenAI SDK，即可在同一把应用级密钥下按场景自由组合旗舰推理、视觉生图视频与实时语音转写能力。</p>
+          </div>
+          <span class="app-meta">访问 knowisp.quukk.com ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="cta-banner" aria-label="立即开始接入万流">
+      <div>
+        <h2>即刻用一把密钥打通全栈大模型能力</h2>
+        <p>前往归一（UniHub）签发 <code>uh_live_*</code> 令牌，30 秒内接入 Claude Code、Codex、犇马 SuperWagie 或您的业务应用。</p>
+      </div>
+      <div class="cta-banner-btns">
+        <a class="btn-clay" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-cta-signup" data-handoff-intent="register" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-cta-signup&amp;intent=register">免费注册领 Key →</a>
+        <a class="btn-ghost-light" data-unihub-handoff="checkout" data-handoff-state="llmrouter-cta-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-cta-store">选购积分包 / 订阅套餐</a>
+        <a class="btn-ghost-light" href="/docs">查看开发文档</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/brand/llmrouter-symbol-color.svg" alt="万流 LLMRouter" width="22" height="22">
+      <span>万流（LLMRouter）· 统一大模型与多模态推理 API 网关</span>
+    </div>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="/">产品概览</a>
+      <a data-unihub-handoff="models" data-handoff-state="llmrouter-footer-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-footer-models">模型与费率</a>
+      <a href="/docs">开发文档</a>
+      <a href="/brand/">品牌与标志</a>
+      <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">归一 UniHub ↗</a>
+      <a href="https://apirouter.quukk.com/" target="_blank" rel="noopener noreferrer">百源 APIRouter ↗</a>
+      <a href="https://www.quukk.com/products/llmrouter.html" target="_blank" rel="noopener noreferrer">quukk 产品规格页 ↗</a>
+      <a class="op-entry" href="/dashboard">运营控制台</a>
+    </nav>
+  </div>
+  <div class="container family-strip" data-quukk-family-homes="1">
+    <strong>quukk 旗下产品与平台：</strong>
+    <a href="https://www.quukk.com/" target="_blank" rel="noopener noreferrer">quukk 官网</a>
+    <a href="https://www.superwagie.com/" target="_blank" rel="noopener noreferrer">犇马 SuperWagie</a>
+    <a href="https://agentwiki.quukk.com/" target="_blank" rel="noopener noreferrer">天枢 AgentWiki</a>
+    <a href="https://www.xuangene.com/" target="_blank" rel="noopener noreferrer">璇玑 XuanGene</a>
+    <a href="https://knowisp.quukk.com/" target="_blank" rel="noopener noreferrer">灵犀 Knowisp</a>
+    <a href="https://agentsbb.quukk.com/" target="_blank" rel="noopener noreferrer">虾说 AgentsBB</a>
+    <a href="https://tender.quukk.com/" target="_blank" rel="noopener noreferrer">估界 Tender Radar</a>
+    <a href="https://biddinginfo.quukk.com/" target="_blank" rel="noopener noreferrer">标讯雷达 BiddingInfo</a>
+    <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">归一 UniHub</a>
+    <a href="https://apirouter.quukk.com/" target="_blank" rel="noopener noreferrer">百源 APIRouter</a>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.proto-tab[data-proto]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var mode = btn.getAttribute('data-proto');
+    document.querySelectorAll('.proto-tab').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    ['openai', 'anthropic', 'multimodal'].forEach(function (key) {
+      var panel = document.getElementById('proto-panel-' + key);
+      if (panel) panel.style.display = key === mode ? '' : 'none';
+    });
+  });
+});
+
+(function () {
+  var activeFilter = 'all';
+  var searchEl = document.getElementById('mod-search');
+  var cards = document.querySelectorAll('#modality-grid .modality-card');
+  function applyModFilter() {
+    var q = ((searchEl && searchEl.value) || '').trim().toLowerCase();
+    cards.forEach(function (card) {
+      var cat = card.getAttribute('data-mod-cat') || '';
+      var kw = (card.getAttribute('data-mod-keywords') || '').toLowerCase();
+      var txt = (card.textContent || '').toLowerCase();
+      var matchCat = activeFilter === 'all' || cat === activeFilter;
+      var matchQ = !q || kw.indexOf(q) !== -1 || txt.indexOf(q) !== -1;
+      card.style.display = (matchCat && matchQ) ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-mod-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeFilter = btn.getAttribute('data-mod-filter') || 'all';
+      document.querySelectorAll('[data-mod-filter]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      applyModFilter();
+    });
+  });
+  if (searchEl) searchEl.addEventListener('input', applyModFilter);
+})();
+
+document.querySelectorAll('.model-chip[data-copy-model]').forEach(function (chip) {
+  chip.addEventListener('click', function () {
+    var modelId = chip.getAttribute('data-copy-model');
+    if (modelId && navigator.clipboard) {
+      navigator.clipboard.writeText(modelId).then(function () {
+        var prev = chip.innerHTML;
+        chip.textContent = '✓ 已复制 ' + modelId;
+        setTimeout(function () { chip.innerHTML = prev; }, 1200);
+      });
+    }
+  });
+});
+
+document.querySelectorAll('[data-qs-tab]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var target = btn.getAttribute('data-qs-tab');
+    document.querySelectorAll('[data-qs-tab]').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    document.querySelectorAll('[data-qs-pane]').forEach(function (p) {
+      p.classList.toggle('active', p.getAttribute('data-qs-pane') === target);
+    });
+  });
+});
+
+(function () {
+  var PLACEHOLDER = 'uh_live_your_unihub_api_key';
+  var keyInput = document.getElementById('local-api-key');
+  var resetBtn = document.getElementById('reset-api-key');
+  var templates = [];
+  document.querySelectorAll('pre[data-key-template]').forEach(function (el) {
+    templates.push({ el: el, raw: el.textContent });
+  });
+  function renderSnippets() {
+    var val = ((keyInput && keyInput.value) || '').trim() || PLACEHOLDER;
+    templates.forEach(function (item) {
+      item.el.textContent = item.raw.replace(/__API_KEY__/g, val);
+    });
+  }
+  renderSnippets();
+  if (keyInput) keyInput.addEventListener('input', renderSnippets);
+  if (resetBtn) resetBtn.addEventListener('click', function () {
+    if (keyInput) keyInput.value = '';
+    renderSnippets();
+  });
+})();
+
+document.querySelectorAll('.copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var pre = btn.parentElement.querySelector('pre');
+    if (pre && navigator.clipboard) {
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        var orig = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = orig; }, 1200);
+      });
+    }
+  });
+});
+
+(function () {
+  var qs = new URLSearchParams(window.location.search);
+  var stParam = qs.get('state') || '';
+  if (!qs.get('code')) {
+    if (/^llmrouter-endocs-/.test(stParam)) {
+      window.location.replace('/en/docs/');
+      return;
+    }
+    if (/^llmrouter-en-/.test(stParam)) {
+      window.location.replace('/en/');
+      return;
+    }
+  }
+
+  var DEFAULT_ORIGIN = 'https://unihub.quukk.com';
+  var DEFAULT_APP_ID = 'b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab';
+  var ALLOWED_ORIGINS = {
+    'https://llmrouter.quukk.com': true,
+    'http://127.0.0.1:3000': true,
+    'http://localhost:3000': true
+  };
+  var REF_KEY = 'unihub_partner_ref';
+
+  function captureRef() {
+    var m = (new URLSearchParams(window.location.search).get('ref') || '').trim();
+    if (/^[A-Za-z0-9]{6,16}$/.test(m)) {
+      var up = m.toUpperCase();
+      try { window.sessionStorage.setItem(REF_KEY, up); } catch (e) {}
+      return up;
+    }
+    try {
+      var s = (window.sessionStorage.getItem(REF_KEY) || '').trim();
+      if (/^[A-Za-z0-9]{6,16}$/.test(s)) return s.toUpperCase();
+    } catch (e) {}
+    return '';
+  }
+
+  function resolveReturnUri() {
+    var orig = window.location.origin;
+    if (!ALLOWED_ORIGINS[orig]) return 'https://llmrouter.quukk.com/';
+    return orig + '/';
+  }
+
+  function syncHandoffLinks(hubOrigin, appId) {
+    var ref = captureRef();
+    var redirectUri = resolveReturnUri();
+    var base = (hubOrigin || DEFAULT_ORIGIN).replace(/\/+$/, '');
+    var aid = appId || DEFAULT_APP_ID;
+    document.querySelectorAll('a[data-unihub-handoff]').forEach(function (el) {
+      var action = el.getAttribute('data-unihub-handoff') || 'issue_key';
+      var state = el.getAttribute('data-handoff-state') || ('llmrouter-' + action);
+      var intent = el.getAttribute('data-handoff-intent') || '';
+      var q = new URLSearchParams({
+        app_id: aid,
+        redirect_uri: redirectUri,
+        action: action,
+        state: state
+      });
+      if (intent === 'register') q.set('intent', 'register');
+      if (ref) q.set('ref', ref);
+      el.setAttribute('href', base + '/handoff?' + q.toString());
+    });
+  }
+
+  syncHandoffLinks(DEFAULT_ORIGIN, DEFAULT_APP_ID);
+})();
+</script>
+</body>
+</html>

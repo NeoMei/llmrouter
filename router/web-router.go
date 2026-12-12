@@ -2,6 +2,7 @@ package router
 
 import (
 	"embed"
+	"io/fs"
 	"net/http"
 	"strings"
 
@@ -12,22 +13,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// WebAssets holds the embedded dashboard frontend assets.
+// WebAssets holds the embedded dashboard frontend assets and decoupled public brand site.
 type WebAssets struct {
 	BuildFS   embed.FS
 	IndexPage []byte
+	BrandSite fs.FS
 }
 
 func SetWebRouter(router *gin.Engine, assets WebAssets, pluginDispatcher gin.HandlerFunc) {
 	frontendFS := common.EmbedFolder(assets.BuildFS, "web/dist")
 	compress := gzip.Gzip(gzip.DefaultCompression)
 
-	for _, path := range []string{"/brand", "/brand/"} {
-		router.Match([]string{http.MethodGet, http.MethodHead}, path, func(c *gin.Context) {
-			c.Header("Cache-Control", "no-cache")
-			c.Redirect(http.StatusTemporaryRedirect, "/brand.html")
-		})
-	}
+	registerBrandSiteRoutes(router, assets.BrandSite)
 
 	router.NoRoute(
 		pluginDispatcher,

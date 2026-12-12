@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLMRouter Developer Documentation | Multi-Protocol Agent Setup &amp; Multimodal API Guide</title>
+<meta name="description" content="Official integration guide for Wanliu LLMRouter: issue a UniHub uh_live_* token, configure Claude Code, Codex CLI, SuperWagie, and OpenAI SDKs, and reference endpoints across chat, coding, embeddings, rerank, image/video, PaddleOCR-VL-1.8, and speech.">
+<meta name="keywords" content="LLMRouter docs,Wanliu documentation,Claude Code base url,Codex Responses API,PaddleOCR-VL-1.8 API,uh_live token,quukk">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#AA603F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://llmrouter.quukk.com/en/docs/">
+<link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/docs">
+<link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/docs/">
+<link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/docs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LLMRouter">
+<meta property="og:title" content="LLMRouter Developer Documentation | Multi-Protocol Agent &amp; Multimodal API Guide">
+<meta property="og:description" content="Connect Claude Code, Codex, SuperWagie, and production multimodal backends with one UniHub uh_live_* token.">
+<meta property="og:url" content="https://llmrouter.quukk.com/en/docs/">
+<meta property="og:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://llmrouter.quukk.com/en/docs/#article",
+      "headline": "Wanliu LLMRouter Developer Integration Guide",
+      "description": "Three-step onboarding, coding agent environment setup, six-modality endpoint reference, two-phase settlement protection, and troubleshooting for LLMRouter.",
+      "url": "https://llmrouter.quukk.com/en/docs/",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://llmrouter.quukk.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "LLMRouter", "item": "https://llmrouter.quukk.com/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://llmrouter.quukk.com/en/docs/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="header-left">
+      <a class="brand-link" href="/en/" aria-label="LLMRouter Home">
+        <img src="/brand/llmrouter-logo-color.svg" alt="LLMRouter" width="99" height="28">
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="/en/">Overview</a>
+        <a href="/en/#models">Models &amp; Modalities</a>
+        <a data-unihub-handoff="models" data-handoff-state="llmrouter-endocs-nav-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-endocs-nav-models">Live Rates</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="/en/brand/">Brand</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="region-pill"><i class="region-dot" aria-hidden="true"></i>Global · USD / CNY</span>
+      <a class="lang-pill" href="/docs" lang="zh-CN" hreflang="zh-CN">中文</a>
+      <a class="console-link" data-unihub-handoff="checkout" data-handoff-state="llmrouter-endocs-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-endocs-store">Buy Credits</a>
+      <a class="btn-cta" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-endocs-keys" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-endocs-keys">Get API Key</a>
+    </div>
+  </div>
+</header>
+
+<main class="container docs-layout">
+  <aside class="docs-toc" aria-label="Documentation contents">
+    <strong>Integration Guide</strong>
+    <a href="#quickstart">1. Three-Step Quickstart</a>
+    <a href="#base-url">2. Base URLs &amp; Auth</a>
+    <a href="#agents">3. Coding Agent Setup</a>
+    <a href="#endpoints">4. 6-Modality Endpoint Table</a>
+    <a href="#multimodal-sdk">5. SDK &amp; Document OCR</a>
+    <a href="#billing-errors">6. Settlement &amp; Troubleshooting</a>
+  </aside>
+
+  <div class="docs-content">
+    <section class="doc-card" id="quickstart">
+      <h1>Wanliu LLMRouter Developer Documentation</h1>
+      <p>Wanliu (<strong>LLMRouter</strong>) converges foundation model inference and multimodal APIs under a single gateway. Issue one <code>uh_live_*</code> token on UniHub to authenticate across OpenAI-compatible and Anthropic-native protocols.</p>
+      <h2>1. Three-Step Quickstart</h2>
+      <ul>
+        <li><strong>Step 1 · Issue a <code>uh_live_*</code> Token</strong>: Open <a data-unihub-handoff="issue_key" data-handoff-state="llmrouter-endocs-inline-key" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-endocs-inline-key" style="color:var(--accent-dark);font-weight:600;">UniHub Token Management</a> after purchasing a <a data-unihub-handoff="checkout" data-handoff-state="llmrouter-endocs-inline-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-endocs-inline-store" style="color:var(--accent-dark);font-weight:600;">pay-as-you-go credit pack ($4.49 / ¥29+)</a> or subscription.</li>
+        <li><strong>Step 2 · Inspect Available Models</strong>: Browse the <a data-unihub-handoff="models" data-handoff-state="llmrouter-endocs-inline-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-endocs-inline-models" style="color:var(--accent-dark);font-weight:600;">Live Model Catalog &amp; Pricing</a> or query <code>GET /v1/models</code> directly.</li>
+        <li><strong>Step 3 · Configure &amp; Verify</strong>: Set your Base URL, token, and canonical model ID in your agent or SDK and send a short test prompt.</li>
+      </ul>
+      <div class="code-block">
+        <button type="button" class="copy-btn">Copy</button>
+<pre>curl -sS https://llmrouter.quukk.com/v1/models \
+  -H "Authorization: Bearer uh_live_your_unihub_api_key"</pre>
+      </div>
+    </section>
+
+    <section class="doc-card" id="base-url">
+      <h2>2. Protocol Base URLs &amp; Authentication</h2>
+      <p>Choose the base address matching your client's native protocol (avoid duplicating <code>/v1/v1</code>):</p>
+      <ul>
+        <li><strong>OpenAI-Compatible Clients (OpenAI SDK, Codex, Cursor, Custom Apps)</strong>: Set Base URL to <code>https://llmrouter.quukk.com/v1</code> with header <code>Authorization: Bearer uh_live_...</code>.</li>
+        <li><strong>Anthropic Messages Native Clients (Claude Code)</strong>: Set Base URL to the site root <code>https://llmrouter.quukk.com</code> (clients append <code>/v1/messages</code> automatically) with <code>x-api-key: uh_live_...</code> or <code>Authorization: Bearer uh_live_...</code>.</li>
+      </ul>
+    </section>
+
+    <section class="doc-card" id="agents">
+      <h2>3. Coding Agents &amp; Desktop Setup</h2>
+
+      <h3>Claude Code (CLI / IDE)</h3>
+      <div class="code-block">
+        <button type="button" class="copy-btn">Copy</button>
+<pre>export ANTHROPIC_BASE_URL="https://llmrouter.quukk.com"
+export ANTHROPIC_AUTH_TOKEN="uh_live_your_unihub_api_key"
+export ANTHROPIC_MODEL="kimi-for-coding-highspeed"
+claude</pre>
+      </div>
+
+      <h3>Codex CLI / Desktop (Responses API)</h3>
+      <div class="code-block">
+        <button type="button" class="copy-btn">Copy</button>
+<pre>export OPENAI_BASE_URL="https://llmrouter.quukk.com/v1"
+export OPENAI_API_KEY="uh_live_your_unihub_api_key"
+# Configure an OpenAI-compatible provider with Responses API enabled (e.g. deepseek-v4-pro or kimi-k2.7-code)</pre>
+      </div>
+
+      <h3>SuperWagie / Cursor / Continue / Aider</h3>
+      <ul>
+        <li><strong>SuperWagie Desktop</strong>: Sign in directly with your UniHub account for zero-config managed model routing, or attach a scoped <code>uh_live_...</code> key against <code>https://llmrouter.quukk.com/v1</code>.</li>
+        <li><strong>Cursor / Continue / Aider</strong>: Override the OpenAI Base URL with <code>https://llmrouter.quukk.com/v1</code>, supply your token, and enter a published model ID such as <code>deepseek-v4-pro</code>, <code>qwen3.8-max</code>, or <code>kimi-k2.7-code</code>.</li>
+      </ul>
+    </section>
+
+    <section class="doc-card" id="endpoints">
+      <h2>4. Six-Modality Endpoint Reference</h2>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table class="route-table">
+          <thead>
+            <tr><th>Modality</th><th>Standard Endpoints</th><th>Representative Canonical Model IDs</th><th>Metering Unit</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chat &amp; Reasoning</strong></td>
+              <td><span class="method-badge">POST</span><code>/v1/chat/completions</code><br><span class="method-badge">POST</span><code>/v1/responses</code></td>
+              <td><code>deepseek-v4-pro</code>, <code>deepseek-flash</code>, <code>qwen3.8-max</code>, <code>kimi-k3.1-pro</code>, <code>glm-5.3-flash</code></td>
+              <td>Input / Output Tokens (peak/off-peak aware)</td>
+            </tr>
+            <tr>
+              <td><strong>Agentic Coding</strong></td>
+              <td><span class="method-badge">POST</span><code>/v1/messages</code><br><span class="method-badge">GET</span><code>/v1/responses</code> (WS)</td>
+              <td><code>kimi-k2.7-code</code>, <code>kimi-for-coding-highspeed</code>, <code>k3.1-pro-highspeed</code></td>
+              <td>Input / Output Tokens</td>
+            </tr>
+            <tr>
+              <td><strong>Embeddings &amp; Rerank</strong></td>
+              <td><span class="method-badge">POST</span><code>/v1/embeddings</code><br><span class="method-badge">POST</span><code>/v1/rerank</code></td>
+              <td><code>text-embedding-v4</code>, <code>qwen3-vl-embedding</code>, <code>gte-rerank-v2</code></td>
+              <td>Input Tokens</td>
+            </tr>
+            <tr>
+              <td><strong>Image &amp; Video</strong></td>
+              <td><span class="method-badge">POST</span><code>/v1/images/generations</code><br><span class="method-badge">POST</span><code>/v1/videos</code></td>
+              <td><code>doubao-seedream-5-5-261028</code>, <code>qwen-image-3.0-pro</code>, <code>wan3.0-video-prime</code>, <code>doubao-seedance-2-5-flash-261115</code></td>
+              <td>Per Image / Video Spec</td>
+            </tr>
+            <tr>
+              <td><strong>Document VLM OCR</strong></td>
+              <td><span class="method-badge">POST</span><code>/v1/ocr/parse</code><br><span class="method-badge">POST</span><code>/api/v2/ocr/jobs</code></td>
+              <td><code>PaddleOCR-VL-1.8</code> (compatible with <code>PaddleOCR-VL-1.6</code>)</td>
+              <td>Per Extracted Page</td>
+            </tr>
+            <tr>
+              <td><strong>Speech TTS / ASR</strong></td>
+              <td><span class="method-badge">POST</span><code>/v1/audio/speech</code><br><span class="method-badge">POST</span><code>/v1/audio/transcriptions</code></td>
+              <td><code>qwen3-tts-flash</code>, <code>qwen3-asr-flash</code>, <code>doubao-tts</code>, <code>doubao-asr</code></td>
+              <td>Characters / Audio Duration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc-card" id="multimodal-sdk">
+      <h2>5. Python SDK &amp; Document OCR Examples</h2>
+
+      <h3>Python OpenAI SDK (Streaming Chat + Embeddings)</h3>
+      <div class="code-block">
+        <button type="button" class="copy-btn">Copy</button>
+<pre>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://llmrouter.quukk.com/v1",
+    api_key=os.environ["LLMROUTER_TOKEN"],  # uh_live_...
+)
+
+stream = client.chat.completions.create(
+    model="deepseek-v4-pro",
+    messages=[{"role": "user", "content": "List three circuit-breaker metrics for an API gateway."}],
+    stream=True,
+)
+for chunk in stream:
+    if chunk.choices and chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="")
+
+emb = client.embeddings.create(
+    model="text-embedding-v4",
+    input=["Unified foundation model routing via LLMRouter"],
+)
+print("\nEmbedding dim:", len(emb.data[0].embedding))</pre>
+      </div>
+
+      <h3>Document Layout Parsing (PaddleOCR-VL-1.8)</h3>
+      <div class="code-block">
+        <button type="button" class="copy-btn">Copy</button>
+<pre>curl -X POST https://llmrouter.quukk.com/v1/ocr/parse \
+  -H "Authorization: Bearer $LLMROUTER_TOKEN" \
+  -F "model=PaddleOCR-VL-1.8" \
+  -F "file=@./report.pdf"</pre>
+      </div>
+    </section>
+
+    <section class="doc-card" id="billing-errors">
+      <h2>6. Two-Phase Settlement &amp; Troubleshooting</h2>
+      <ul>
+        <li><strong>Hold → Settle / Release Guarantee</strong>: Credits are pre-authorized on ingress and settled against exact usage upon completion. Upstream timeouts, rejections, or failed async jobs release 100% of held credits automatically.</li>
+        <li><code>401 Unauthorized</code>: Ensure a valid, unrevoked <code>uh_live_...</code> token is passed in <code>Authorization: Bearer</code> or <code>x-api-key</code>.</li>
+        <li><code>402 / 403 Insufficient Quota</code>: Your wallet or team pool lacks sufficient available credits for the minimum pre-authorization hold; top up a credit pack or plan on UniHub.</li>
+        <li><code>404 Model Not Found</code>: Verify the model ID matches an entry returned by <code>GET /v1/models</code> and confirm your Base URL does not duplicate <code>/v1</code>.</li>
+        <li><code>429 Too Many Requests</code>: Concurrency or RPM tier limit reached; retry with exponential backoff or upgrade to Pro, Max, or Enterprise seats on UniHub.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/brand/llmrouter-symbol-color.svg" alt="LLMRouter" width="22" height="22">
+      <span>Wanliu (LLMRouter) · Unified Foundation Model &amp; Multimodal API Gateway</span>
+    </div>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="/en/">Overview</a>
+      <a href="/en/docs/">Docs</a>
+      <a href="/en/brand/">Brand &amp; Mark</a>
+      <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">UniHub ↗</a>
+      <a href="https://apirouter.quukk.com/en/" target="_blank" rel="noopener noreferrer">APIRouter ↗</a>
+      <a class="op-entry" href="/dashboard">Operator Console</a>
+    </nav>
+  </div>
+  <div class="container family-strip" data-quukk-family-homes="1">
+    <strong>quukk Products &amp; Platforms:</strong>
+    <a href="https://www.quukk.com/en/" target="_blank" rel="noopener noreferrer">quukk</a>
+    <a href="https://www.superwagie.com/en/" target="_blank" rel="noopener noreferrer">SuperWagie</a>
+    <a href="https://agentwiki.quukk.com/" target="_blank" rel="noopener noreferrer">AgentWiki</a>
+    <a href="https://www.xuangene.com/" target="_blank" rel="noopener noreferrer">XuanGene</a>
+    <a href="https://knowisp.quukk.com/" target="_blank" rel="noopener noreferrer">Knowisp</a>
+    <a href="https://agentsbb.quukk.com/en/" target="_blank" rel="noopener noreferrer">AgentsBB</a>
+    <a href="https://tender.quukk.com/" target="_blank" rel="noopener noreferrer">Tender Radar</a>
+    <a href="https://biddinginfo.quukk.com/" target="_blank" rel="noopener noreferrer">BiddingInfo</a>
+    <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">UniHub</a>
+    <a href="https://apirouter.quukk.com/en/" target="_blank" rel="noopener noreferrer">APIRouter</a>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var pre = btn.parentElement.querySelector('pre');
+    if (pre && navigator.clipboard) {
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        var orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = orig; }, 1200);
+      });
+    }
+  });
+});
+
+(function () {
+  var DEFAULT_ORIGIN = 'https://unihub.quukk.com';
+  var DEFAULT_APP_ID = 'b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab';
+  var ALLOWED_ORIGINS = {
+    'https://llmrouter.quukk.com': true,
+    'http://127.0.0.1:3000': true,
+    'http://localhost:3000': true
+  };
+  var REF_KEY = 'unihub_partner_ref';
+
+  function captureRef() {
+    var m = (new URLSearchParams(window.location.search).get('ref') || '').trim();
+    if (/^[A-Za-z0-9]{6,16}$/.test(m)) {
+      var up = m.toUpperCase();
+      try { window.sessionStorage.setItem(REF_KEY, up); } catch (e) {}
+      return up;
+    }
+    try {
+      var s = (window.sessionStorage.getItem(REF_KEY) || '').trim();
+      if (/^[A-Za-z0-9]{6,16}$/.test(s)) return s.toUpperCase();
+    } catch (e) {}
+    return '';
+  }
+
+  function resolveReturnUri() {
+    var orig = window.location.origin;
+    if (!ALLOWED_ORIGINS[orig]) return 'https://llmrouter.quukk.com/';
+    return orig + '/';
+  }
+
+  function syncHandoffLinks(hubOrigin, appId) {
+    var ref = captureRef();
+    var redirectUri = resolveReturnUri();
+    var base = (hubOrigin || DEFAULT_ORIGIN).replace(/\/+$/, '');
+    var aid = appId || DEFAULT_APP_ID;
+    document.querySelectorAll('a[data-unihub-handoff]').forEach(function (el) {
+      var action = el.getAttribute('data-unihub-handoff') || 'issue_key';
+      var state = el.getAttribute('data-handoff-state') || ('llmrouter-endocs-' + action);
+      var q = new URLSearchParams({
+        app_id: aid,
+        redirect_uri: redirectUri,
+        action: action,
+        state: state
+      });
+      if (ref) q.set('ref', ref);
+      el.setAttribute('href', base + '/handoff?' + q.toString());
+    });
+  }
+
+  syncHandoffLinks(DEFAULT_ORIGIN, DEFAULT_APP_ID);
+})();
+</script>
+</body>
+</html>

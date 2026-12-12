@@ -1,4 +1,5 @@
-const MODEL = "PaddleOCR-VL-1.6";
+const MODEL = "PaddleOCR-VL-1.8";
+const LEGACY_MODEL = "PaddleOCR-VL-1.6";
 const JOBS_PATH = "/api/v2/ocr/jobs";
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const RESULT_HOSTS = ["paddleocr-store.bj.bcebos.com", "paddleocr-store-2.bj.bcebos.com", "paddleocr-store-6.bj.bcebos.com"];
@@ -9,7 +10,7 @@ export const meta = {
   name: "PaddleOCR",
   version: "1.0.0",
   author: { name: "LLMRouter" },
-  models: [MODEL],
+  models: [MODEL, LEGACY_MODEL],
   allowedHosts: RESULT_HOSTS,
   fetchMode: "per_task",
   routes: [

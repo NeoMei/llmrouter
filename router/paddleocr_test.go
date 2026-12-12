@@ -25,7 +25,7 @@ import (
 )
 
 func TestPaddleOCRJobLifecycle(t *testing.T) {
-	const ocrModel = "PaddleOCR-VL-1.6"
+	const ocrModel = "PaddleOCR-VL-1.8"
 	const jobs = "/api/v2/ocr/jobs"
 	const result = "{\"result\":{\"layoutParsingResults\":[{\"markdown\":{\"text\":\"Example page\"}}]}}\n"
 	originalTLS, originalSecret := common.TLSInsecureSkipVerify, common.CryptoSecret
@@ -42,7 +42,7 @@ func TestPaddleOCRJobLifecycle(t *testing.T) {
 
 	harness := newRelayHarness(t)
 	prices := ratio_setting.ModelPrice2JSONString()
-	require.NoError(t, ratio_setting.UpdateModelPriceByJSONString(`{"PaddleOCR-VL-1.6":0.01}`))
+	require.NoError(t, ratio_setting.UpdateModelPriceByJSONString(`{"PaddleOCR-VL-1.8":0.01}`))
 	t.Cleanup(func() { require.NoError(t, ratio_setting.UpdateModelPriceByJSONString(prices)) })
 	var submissions atomic.Int32
 	var refuse atomic.Bool

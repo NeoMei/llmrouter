@@ -30,11 +30,11 @@ func TestPaddleOCRNativeProtocol(t *testing.T) {
 	}
 	ctx := map[string]any{
 		"baseUrl": "https://paddleocr.aistudio-app.com/api/v2/ocr/jobs/",
-		"apiKey":  "fixture-secret", "taskId": "provider-job-1", "upstreamModel": "PaddleOCR-VL-1.6",
+		"apiKey":  "fixture-secret", "taskId": "provider-job-1", "upstreamModel": "PaddleOCR-VL-1.8",
 		"requestBody": map[string]any{"optionalPayload": `{"useDocOrientationClassify":false}`},
 		"files":       []map[string]any{{"ref": "file:0", "field": "file", "size": 200}},
 	}
-	call("buildSubmitRequest", `{"url":"https://paddleocr.aistudio-app.com/api/v2/ocr/jobs","method":"POST","headers":{"Authorization":"Bearer fixture-secret"},"bodyType":"multipart","parts":[{"name":"model","value":"PaddleOCR-VL-1.6"},{"name":"optionalPayload","value":"{\"useDocOrientationClassify\":false}"},{"name":"file","fileRef":"file:0"}],"action":"ocr"}`, ctx)
+	call("buildSubmitRequest", `{"url":"https://paddleocr.aistudio-app.com/api/v2/ocr/jobs","method":"POST","headers":{"Authorization":"Bearer fixture-secret"},"bodyType":"multipart","parts":[{"name":"model","value":"PaddleOCR-VL-1.8"},{"name":"optionalPayload","value":"{\"useDocOrientationClassify\":false}"},{"name":"file","fileRef":"file:0"}],"action":"ocr"}`, ctx)
 	call("parseSubmitResponse", `{"taskId":"provider-job-1","taskData":{"code":0,"data":{"jobId":"provider-job-1"}}}`, ctx,
 		map[string]any{"statusCode": 200, "body": map[string]any{"code": 0, "data": map[string]any{"jobId": "provider-job-1"}}})
 	_, err = plugin.Engine.Call(t.Context(), "parseSubmitResponse", ctx,

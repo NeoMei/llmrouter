@@ -231,6 +231,7 @@ func main() {
 	router.SetRouter(server, router.WebAssets{
 		BuildFS:   buildFS,
 		IndexPage: indexPage,
+		BrandSite: BrandSiteFS(),
 	})
 	var port = os.Getenv("PORT")
 	if port == "" {

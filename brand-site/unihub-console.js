@@ -1951,6 +1951,28 @@
       '</div>';
   }
 
+  function formatPublicRateLine(p) {
+    var raw = String((p && p.display) || (formatCredits(p && p.minLedgerUnits) + ' ' + L.creditsUnit + ' / ' + ((p && p.unit) || 'call')));
+    if (/实扣金额|折算/.test(raw)) {
+      return IS_EN ? 'Metered in Credits by actual request usage' : '按实际调用规格结算积分';
+    }
+    if (!IS_EN) return raw;
+    return raw
+      .replace(/缓存命中输入每百万 tokens[，,\s]*/g, 'Cache-hit input / 1M tokens: ')
+      .replace(/缓存未命中输入每百万 tokens[，,\s]*/g, 'Input / 1M tokens: ')
+      .replace(/输入每百万 tokens[，,\s]*/g, 'Input / 1M tokens: ')
+      .replace(/输出每百万 tokens[，,\s]*/g, 'Output / 1M tokens: ')
+      .replace(/空闲\s*/g, 'off-peak ')
+      .replace(/[，,]\s*高峰\s*/g, ', peak ')
+      .replace(/\s*积分/g, ' Credits')
+      .replace(/\/\s*百万 tokens/g, '/ 1M tokens')
+      .replace(/\/\s*张/g, '/ image')
+      .replace(/\/\s*页/g, '/ page')
+      .replace(/\/\s*秒/g, '/ sec')
+      .replace(/字符/g, 'chars')
+      .replace(/\/\s*次/g, '/ call');
+  }
+
   function renderModelsTabHtml() {
     var list = (state.models && Array.isArray(state.models.models)) ? state.models.models : [];
     var opsSet = {};
@@ -1992,7 +2014,7 @@
           '</tr></thead><tbody>' +
           filtered.map(function (m) {
             var rates = (m.pricing || []).map(function (p) {
-              return '<div>' + esc(p.display || (formatCredits(p.minLedgerUnits) + ' ' + L.creditsUnit + ' / ' + p.unit)) + '</div>';
+              return '<div>' + esc(formatPublicRateLine(p)) + '</div>';
             }).join('');
             return '<tr>' +
               '<td><button type="button" class="model-id-chip" data-copy-modelid="' + esc(m.modelId) + '">' + esc(m.modelId) + '</button></td>' +

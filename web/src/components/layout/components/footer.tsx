@@ -43,12 +43,6 @@ interface FooterProps {
   className?: string
 }
 
-const NEW_API_FOOTER_ATTRIBUTION_KEY = [
-  'footer',
-  'new' + 'api',
-  'projectAttributionSuffix',
-].join('.')
-
 function FooterLinkItem(props: { link: FooterLink }) {
   const { t } = useTranslation()
   const isExternal = props.link.href.startsWith('http')
@@ -122,36 +116,38 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
   )
 }
 
-// inline=true returns just the inner span for composition in a parent flex
-// row. inline=false wraps in a centered/right-aligned div (default).
-function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
-  const { t } = useTranslation()
-  const content = (
-    <span className='text-muted-foreground/45'>
-      &copy; {props.currentYear}{' '}
+function FooterBrandLinks() {
+  const { i18n } = useTranslation()
+  const isEn = (i18n.resolvedLanguage || i18n.language || '')
+    .toLowerCase()
+    .startsWith('en')
+  return (
+    <div className='text-muted-foreground/60 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:justify-end'>
       <a
-        href='https://github.com/QuantumNous/new-api'
+        href={isEn ? '/en/brand/' : '/brand/'}
+        data-quukk-brand=''
+        className='hover:text-foreground transition-colors duration-200'
+      >
+        {isEn ? 'Brand & Mark' : '品牌与标志'}
+      </a>
+      <span aria-hidden='true' className='text-muted-foreground/30'>
+        ·
+      </span>
+      <a
+        href={isEn ? 'https://www.quukk.com/en/' : 'https://www.quukk.com/'}
         target='_blank'
         rel='noopener noreferrer'
-        className='text-foreground/70 hover:text-foreground font-medium transition-colors'
+        data-quukk-home=''
+        className='hover:text-foreground transition-colors duration-200'
       >
-        {t('New API')}
+        {isEn ? 'quukk Home' : 'quukk 产品主页'}
       </a>
-      . {t(NEW_API_FOOTER_ATTRIBUTION_KEY)}
-    </span>
-  )
-  if (props.inline) {
-    return content
-  }
-  return (
-    <div className='text-muted-foreground/45 text-center text-xs sm:text-right'>
-      {content}
     </div>
   )
 }
 
 export function Footer(props: FooterProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const {
     systemName,
     logo: systemLogo,
@@ -163,6 +159,9 @@ export function Footer(props: FooterProps) {
   const displayName = systemName || props.name || DEFAULT_SYSTEM_NAME
   const isDemoSiteMode = Boolean(demoSiteEnabled)
   const currentYear = new Date().getFullYear()
+  const isEn = (i18n.resolvedLanguage || i18n.language || '')
+    .toLowerCase()
+    .startsWith('en')
 
   const fallbackColumns = useMemo<FooterColumnProps[]>(
     () => [
@@ -174,12 +173,14 @@ export function Footer(props: FooterProps) {
             href: '/about',
           },
           {
-            text: t('footer.columns.about.links.contact'),
-            href: 'https://docs.newapi.pro/support/community-interaction/',
+            text: isEn ? 'Brand & Mark' : '品牌与标志',
+            href: isEn ? '/en/brand/' : '/brand/',
           },
           {
-            text: t('footer.columns.about.links.features'),
-            href: 'https://docs.newapi.pro/wiki/features-introduction/',
+            text: isEn ? 'quukk Product Overview' : 'quukk 产品介绍',
+            href: isEn
+              ? 'https://www.quukk.com/en/products/llmrouter.html'
+              : 'https://www.quukk.com/products/llmrouter.html',
           },
         ],
       },
@@ -190,35 +191,10 @@ export function Footer(props: FooterProps) {
             text: t('footer.columns.docs.links.quickStart'),
             href: '/docs',
           },
-          {
-            text: t('footer.columns.docs.links.installation'),
-            href: 'https://docs.newapi.pro/installation/',
-          },
-          {
-            text: t('footer.columns.docs.links.apiDocs'),
-            href: 'https://docs.newapi.pro/api/',
-          },
-        ],
-      },
-      {
-        title: t('footer.columns.related.title'),
-        links: [
-          {
-            text: t('footer.columns.related.links.oneApi'),
-            href: 'https://github.com/songquanpeng/one-api',
-          },
-          {
-            text: t('footer.columns.related.links.midjourney'),
-            href: 'https://github.com/novicezk/midjourney-proxy',
-          },
-          {
-            text: t('footer.columns.related.links.newApiKeyTool'),
-            href: 'https://github.com/Calcium-Ion/new-api-key-tool',
-          },
         ],
       },
     ],
-    [t]
+    [isEn, t]
   )
 
   const displayColumns = props.columns ?? fallbackColumns
@@ -239,7 +215,7 @@ export function Footer(props: FooterProps) {
             />
             <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
               <LegalLinks />
-              <ProjectAttribution currentYear={currentYear} inline />
+              <FooterBrandLinks />
             </div>
           </div>
         </div>
@@ -272,7 +248,7 @@ export function Footer(props: FooterProps) {
 
           {/* Links columns */}
           {isDemoSiteMode && (
-            <div className='grid grid-cols-3 gap-8 md:gap-16'>
+            <div className='grid grid-cols-2 gap-8 md:gap-16'>
               {displayColumns.map((column) => (
                 <div key={column.title}>
                   <p className='text-muted-foreground/50 mb-3 text-xs font-medium tracking-wider uppercase'>
@@ -291,8 +267,8 @@ export function Footer(props: FooterProps) {
           )}
         </div>
 
-        {/* Copyright + optional legal links inline on the left, project
-            attribution on the right; wraps on narrow screens. */}
+        {/* Copyright + optional legal links inline on the left, brand/family
+            links on the right; wraps on narrow screens. */}
         <div className='border-border/30 mt-12 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-6 sm:flex-row'>
           <div className='text-muted-foreground/40 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-start'>
             <span>
@@ -301,7 +277,7 @@ export function Footer(props: FooterProps) {
             </span>
             <LegalLinks leadingSeparator />
           </div>
-          <ProjectAttribution currentYear={currentYear} />
+          <FooterBrandLinks />
         </div>
       </div>
     </footer>

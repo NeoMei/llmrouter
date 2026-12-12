@@ -16,12 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { buildUniHubHandoffUrl } from '@/lib/unihub-handoff'
+
 export const HERO_DOCS_PATH = '/docs' as const
 
 export type HeroPrimaryAction =
-  | { readonly labelKey: 'Get API Key'; readonly to: '/keys' }
-  | { readonly labelKey: 'Get Started'; readonly to: '/sign-up' }
-  | { readonly labelKey: 'Sign in'; readonly to: '/sign-in' }
+  | { readonly labelKey: 'Get API Key'; readonly href: string }
+  | { readonly labelKey: 'Get Started'; readonly href: string }
+  | { readonly labelKey: 'Sign in'; readonly href: string }
 
 export function getHeroPrimaryAction(
   isAuthenticated: boolean,
@@ -30,18 +32,32 @@ export function getHeroPrimaryAction(
   if (isAuthenticated) {
     return {
       labelKey: 'Get API Key',
-      to: '/keys',
-    } as const
+      href: buildUniHubHandoffUrl('issue_key', {
+        state: 'llmrouter-hero-keys',
+      }),
+    }
   }
 
   if (!registrationEnabled) {
-    return { labelKey: 'Sign in', to: '/sign-in' }
+    return {
+      labelKey: 'Sign in',
+      href: buildUniHubHandoffUrl('issue_key', {
+        state: 'llmrouter-hero-signin',
+      }),
+    }
   }
 
   return {
     labelKey: 'Get Started',
-    to: '/sign-up',
-  } as const
+    href: buildUniHubHandoffUrl('issue_key', {
+      state: 'llmrouter-hero-signup',
+      intent: 'register',
+    }),
+  }
+}
+
+export function getHeroPricingHref(): string {
+  return buildUniHubHandoffUrl('checkout', { state: 'llmrouter-hero-pricing' })
 }
 
 export const SUPPORTED_CODING_APPS = [

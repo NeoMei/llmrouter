@@ -43,7 +43,7 @@ export function docsLanguageForInterface(
 }
 
 export type DocsLink = {
-  href: '/keys'
+  href: '/keys' | '/pricing' | '/store' | '/models'
   label: string
 }
 
@@ -87,8 +87,11 @@ export const docsContent: Record<DocsLanguage, DocsContent> = {
       {
         id: 'get-token',
         title: '获取 Token',
-        body: '登录后创建或管理 Token，并妥善保管它。',
-        links: [{ href: '/keys', label: 'Token 管理' }],
+        body: '前往归一（UniHub）购买按量 Token 积分包或订阅套餐，签发以 uh_live_ 开头的万流专属 API Key 并妥善保管。',
+        links: [
+          { href: '/keys', label: 'Token 管理（签发 uh_live_ Key）' },
+          { href: '/store', label: '购买 Token 套餐 / 积分包' },
+        ],
       },
       {
         id: 'connection-address',
@@ -99,8 +102,8 @@ export const docsContent: Record<DocsLanguage, DocsContent> = {
       {
         id: 'choose-model',
         title: '选择模型',
-        body: '运行下方的连接检查，查看当前 Token 可用的模型。将返回的模型 ID 填入 Agent。',
-        links: [],
+        body: '在同源模型目录或运行下方的连接检查，查看当前 Token 可用的已定价模型。将返回的模型 ID 填入 Agent。',
+        links: [{ href: '/models', label: '查看同源模型目录与价格' }],
       },
       {
         id: 'configure-agent',
@@ -150,8 +153,11 @@ export const docsContent: Record<DocsLanguage, DocsContent> = {
       {
         id: 'get-token',
         title: 'Get a Token',
-        body: 'Sign in to create or manage a Token, then keep it private.',
-        links: [{ href: '/keys', label: 'Manage Tokens' }],
+        body: 'Purchase a pay-as-you-go Token credit pack or subscription on UniHub, then issue and safeguard your uh_live_ API Key.',
+        links: [
+          { href: '/keys', label: 'Manage Tokens (uh_live_)' },
+          { href: '/store', label: 'Buy Token Packs & Plans' },
+        ],
       },
       {
         id: 'connection-address',
@@ -162,8 +168,8 @@ export const docsContent: Record<DocsLanguage, DocsContent> = {
       {
         id: 'choose-model',
         title: 'Choose a model',
-        body: 'Run the connection check below to list the models available to your Token, then enter a returned model ID in your Agent.',
-        links: [],
+        body: 'Browse the live model catalog or run the connection check below to list the models available to your Token, then enter a returned model ID in your Agent.',
+        links: [{ href: '/models', label: 'View Live Models & Pricing' }],
       },
       {
         id: 'configure-agent',

@@ -16,18 +16,36 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { PublicLayout } from '@/components/layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { buildUniHubHandoffUrl } from '@/lib/unihub-handoff'
 
 import {
   docsContent,
   docsLanguageForInterface,
   type DocsLanguage,
+  type DocsLink,
 } from './docs-content'
+
+function resolveDocsLinkHref(href: DocsLink['href']): string {
+  switch (href) {
+    case '/store':
+    case '/pricing':
+      return buildUniHubHandoffUrl('checkout', {
+        state: 'llmrouter-docs-store',
+      })
+    case '/models':
+      return buildUniHubHandoffUrl('models', { state: 'llmrouter-docs-models' })
+    case '/keys':
+    default:
+      return buildUniHubHandoffUrl('issue_key', {
+        state: 'llmrouter-docs-keys',
+      })
+  }
+}
 
 const pageLabels: Record<
   DocsLanguage,
@@ -171,13 +189,13 @@ export function DocsPage() {
                     {section.links.length > 0 && (
                       <div className='flex flex-wrap gap-2'>
                         {section.links.map((link) => (
-                          <Link
+                          <a
                             key={link.href}
-                            to={link.href}
+                            href={resolveDocsLinkHref(link.href)}
                             className='text-primary hover:bg-muted inline-flex rounded-md px-2 py-1 text-sm font-medium underline-offset-4 hover:underline'
                           >
                             {link.label}
-                          </Link>
+                          </a>
                         ))}
                       </div>
                     )}

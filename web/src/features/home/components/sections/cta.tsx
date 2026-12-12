@@ -23,7 +23,11 @@ import { useTranslation } from 'react-i18next'
 import { AnimateInView } from '@/components/animate-in-view'
 import { Button } from '@/components/ui/button'
 
-import { getHeroPrimaryAction, HERO_DOCS_PATH } from '../../home-links'
+import {
+  getHeroPricingHref,
+  getHeroPrimaryAction,
+  HERO_DOCS_PATH,
+} from '../../home-links'
 
 interface CTAProps {
   className?: string
@@ -39,6 +43,7 @@ export function CTA(props: CTAProps) {
   }
 
   const primaryAction = getHeroPrimaryAction(false, props.registrationEnabled)
+  const pricingHref = getHeroPricingHref()
 
   return (
     <section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
@@ -70,13 +75,20 @@ export function CTA(props: CTAProps) {
             'Create an API key, select an available model, and connect your application or coding tool.'
           )}
         </p>
-        <div className='mt-8 flex items-center justify-center gap-3'>
+        <div className='mt-8 flex flex-wrap items-center justify-center gap-3'>
           <Button
             className='group rounded-lg'
-            render={<Link to={primaryAction.to} />}
+            render={<a href={primaryAction.href} />}
           >
             {t(primaryAction.labelKey)}
             <ArrowRight className='ml-1 size-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
+          </Button>
+          <Button
+            variant='outline'
+            className='border-border/50 hover:border-border hover:bg-muted/50 rounded-lg'
+            render={<a href={pricingHref} />}
+          >
+            {t('Pricing')}
           </Button>
           <Button
             variant='outline'

@@ -21,6 +21,8 @@ import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { parseHeaderNavModulesFromStatus } from '@/lib/nav-modules'
+import { buildUniHubHandoffUrl } from '@/lib/unihub-handoff'
+import { useAuthStore } from '@/stores/auth-store'
 
 export type TopNavLink = {
   title: string
@@ -28,6 +30,7 @@ export type TopNavLink = {
   disabled?: boolean
   requiresAuth?: boolean
   external?: boolean
+  sameTab?: boolean
 }
 
 /**
@@ -43,6 +46,8 @@ export type TopNavLink = {
 export function useTopNavLinks(): TopNavLink[] {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const { auth } = useAuthStore()
+  const isOperatorAuthenticated = Boolean(auth.user)
 
   // Parse HeaderNavModules
   const modules = useMemo(() => {
@@ -61,9 +66,34 @@ export function useTopNavLinks(): TopNavLink[] {
     links.push({ title: t('Home'), href: '/' })
   }
 
-  // Console -> /dashboard (new console path)
+  // Public Token service catalog & pricing links on UniHub
+  links.push({
+    title: t('Models'),
+    href: buildUniHubHandoffUrl('models', { state: 'llmrouter-nav-models' }),
+    external: true,
+    sameTab: true,
+  })
+  links.push({
+    title: t('Pricing'),
+    href: buildUniHubHandoffUrl('checkout', { state: 'llmrouter-nav-pricing' }),
+    external: true,
+    sameTab: true,
+  })
+
+  // Console -> native /dashboard for signed-in operators, UniHub API Key handoff for customers
   if (modules?.console !== false) {
-    links.push({ title: t('Console'), href: '/dashboard' })
+    if (isOperatorAuthenticated) {
+      links.push({ title: t('Console'), href: '/dashboard' })
+    } else {
+      links.push({
+        title: t('Console'),
+        href: buildUniHubHandoffUrl('issue_key', {
+          state: 'llmrouter-nav-keys',
+        }),
+        external: true,
+        sameTab: true,
+      })
+    }
   }
 
   // Docs (supports external links)

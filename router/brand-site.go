@@ -17,6 +17,8 @@ func brandSiteContentType(rel string) string {
 		return "text/html; charset=utf-8"
 	case ".css":
 		return "text/css; charset=utf-8"
+	case ".js", ".mjs":
+		return "application/javascript; charset=utf-8"
 	case ".svg":
 		return "image/svg+xml"
 	case ".xml":
@@ -140,6 +142,16 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 			c.Status(http.StatusNotFound)
 		}
 	})
+	r.Match(methods, "/console.css", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "console.css", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/unihub-console.js", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "unihub-console.js", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
 	r.Match(methods, "/favicon.svg", func(c *gin.Context) {
 		if !serveBrandSiteFile(c, siteFS, "favicon.svg", "public, max-age=86400") {
 			c.Status(http.StatusNotFound)
@@ -156,8 +168,7 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 		}
 	})
 
-	// /docs is an explicitly registered UniHub redirect_uri (without trailing slash);
-	// serve 200 OK directly on /docs and /docs/ to preserve handoff return parameters.
+	// /docs and /console serve 200 OK both with and without trailing slash to preserve query parameters.
 	r.Match(methods, "/docs", func(c *gin.Context) {
 		if !serveBrandSiteFile(c, siteFS, "docs/index.html", "public, max-age=300") {
 			c.Status(http.StatusNotFound)
@@ -165,6 +176,14 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 	})
 	r.Match(methods, "/docs/*filepath", func(c *gin.Context) {
 		serveBrandSiteSubtree(c, siteFS, "docs", c.Param("filepath"))
+	})
+	r.Match(methods, "/console", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "console/index.html", "no-cache") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/console/*filepath", func(c *gin.Context) {
+		serveBrandSiteSubtree(c, siteFS, "console", c.Param("filepath"))
 	})
 
 	for _, section := range []string{"brand", "en"} {

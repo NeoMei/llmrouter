@@ -31,6 +31,7 @@
 <meta name="twitter:image" content="https://llmrouter.quukk.com/brand/llmrouter-og.png">
 <meta name="twitter:image:alt" content="LLMRouter">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/console.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -95,14 +96,15 @@
         <a href="#quickstart">Quickstart</a>
         <a href="#pricing">Plans &amp; Pricing</a>
         <a href="/en/docs/">Docs</a>
+        <a href="/en/console/">Console</a>
         <a href="/en/brand/">Brand</a>
       </nav>
     </div>
     <div class="header-right">
       <span class="region-pill"><i class="region-dot" aria-hidden="true"></i>Global · USD / CNY</span>
       <a class="lang-pill" href="/" lang="zh-CN" hreflang="zh-CN">中文</a>
-      <a class="console-link" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-header-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-header-store">Buy Credits</a>
-      <a class="btn-cta" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-en-header-key" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-en-header-key">Get API Key</a>
+      <a class="console-link" href="/en/console/?tab=plans">Buy Credits</a>
+      <a class="btn-cta" data-wanliu-action="issue-key" href="/en/console/?tab=keys">Get API Key</a>
     </div>
   </div>
 </header>
@@ -116,9 +118,9 @@
           <h1>Many model streams,<br><span>one standard outlet.</span></h1>
           <p>Wanliu (<strong>LLMRouter</strong>) converges <strong>frontier reasoning, high-speed coding lanes, embeddings &amp; rerank, image &amp; video generation, VLM document OCR, and real-time speech</strong> behind one clean API surface. Stop juggling fragmented vendor credentials — use a single UniHub <code>uh_live_*</code> token across every coding agent and production service with automatic zero-charge protection on failed upstream calls.</p>
           <div class="hero-actions">
-            <a class="btn-cta btn-cta-lg" href="#models">Explore Model Matrix ↓</a>
+            <a class="btn-cta btn-cta-lg" data-wanliu-action="issue-key" href="/en/console/?tab=keys">Issue API Key In-Site →</a>
+            <a class="btn-secondary" href="#models">Explore Model Matrix ↓</a>
             <a class="btn-secondary" href="#quickstart">3-Step Agent Setup</a>
-            <a class="btn-secondary" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-en-hero-keys" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-en-hero-keys">Issue API Key →</a>
           </div>
           <div class="hero-points">
             <span>Native OpenAI, Responses &amp; Anthropic protocols</span>
@@ -290,7 +292,7 @@ data: {"usage":{"prompt_tokens":16,"completion_tokens":134}}
           <h2>Six Production Modalities &amp; Routing Matrix</h2>
           <p>Every published model route is unlocked for both pay-as-you-go credit packs and subscriptions. Click any canonical model ID to copy it directly into your agent or SDK.</p>
         </div>
-        <a class="btn-secondary" data-unihub-handoff="models" data-handoff-state="llmrouter-en-models-catalog" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-en-models-catalog">View Live Model Catalog &amp; Rates →</a>
+        <a class="btn-secondary" href="/en/console/?tab=models">View Live Model Catalog &amp; Rates →</a>
       </div>
 
       <div class="catalog-search-row">
@@ -594,7 +596,7 @@ curl -sS https://llmrouter.quukk.com/v1/chat/completions \
           <h2>Pay-As-You-Go Packs &amp; Subscriptions</h2>
           <p>Settled transparently through the unified UniHub ledger — start commitment-free with instant credit packs or unlock higher concurrency and bonus credits with personal and enterprise plans.</p>
         </div>
-        <a class="btn-secondary" data-unihub-handoff="models" data-handoff-state="llmrouter-en-pricing-rates" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-en-pricing-rates">Check Per-Model Live Rates →</a>
+        <a class="btn-secondary" href="/en/console/?tab=models">Check Per-Model Live Rates →</a>
       </div>
 
       <div class="pricing-grid">
@@ -602,46 +604,46 @@ curl -sS https://llmrouter.quukk.com/v1/chat/completions \
           <div>
             <span class="price-kicker">No Monthly Commitment</span>
             <h3>Pay-As-You-Go Credit Packs</h3>
-            <div class="price-headline">$4.49 / ¥29 <small>from 2,000 credits</small></div>
-            <p>Unlock all 6 modalities immediately without a subscription. Active subscribers enjoy automatic <strong>13%–21% member discounts</strong> on add-on packs.</p>
+            <div class="price-headline">¥62 <small>from 2,000 credits (Member ¥52)</small></div>
+            <p>Unlock all 6 modalities immediately without a subscription. Active subscribers enjoy automatic <strong>14%–17% member discounts</strong> on add-on packs.</p>
             <div class="tier-rows">
-              <div class="tier-row"><strong>2,000 Credits (30d)</strong><span>$4.49 · ¥29</span></div>
-              <div class="tier-row"><strong>10,000 Credits (90d)</strong><span>$19.99 · ¥128</span></div>
-              <div class="tier-row"><strong>50,000 Credits (365d)</strong><span>$89.99 · ¥598</span></div>
-              <div class="tier-row"><strong>200,000 Credits (365d)</strong><span>$329.99 · ¥2,280</span></div>
+              <div class="tier-row"><strong>2,000 Credits (30d)</strong><span>¥62 / Member ¥52</span></div>
+              <div class="tier-row"><strong>10,000 Credits (90d)</strong><span>¥298 / Member ¥248</span></div>
+              <div class="tier-row"><strong>50,000 Credits (365d)</strong><span>¥1,380 / Member ¥1,168</span></div>
+              <div class="tier-row"><strong>200,000 Credits (365d)</strong><span>¥5,180 / Member ¥4,480</span></div>
             </div>
           </div>
-          <a class="btn-secondary" style="justify-content:center;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-pricing-packs" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-pricing-packs">Buy Credit Packs →</a>
+          <a class="btn-secondary" style="justify-content:center;" href="/en/console/?tab=plans">Buy Credit Packs →</a>
         </article>
 
         <article class="pricing-card highlight">
           <div>
             <span class="price-kicker">Best Value for Daily Builders</span>
             <h3>Personal Subscriptions</h3>
-            <div class="price-headline">$5.99 / ¥39 <small>per month (auto-renew)</small></div>
+            <div class="price-headline">¥39 / mo <small>auto-renew (from 1,600 credits)</small></div>
             <p>Monthly credit grants with bonus allocations, elevated concurrency tiers, up to 50 active keys, 365-day log retention, and prorated upgrades.</p>
             <div class="tier-rows">
-              <div class="tier-row"><strong>Plus (3,000 cr/mo · 10 Keys)</strong><span>$5.99 · ¥39/mo</span></div>
-              <div class="tier-row"><strong>Pro (10,000 cr/mo · 25 Keys)</strong><span>$19.99 · ¥129/mo</span></div>
-              <div class="tier-row"><strong>Max (30,000 cr/mo · 50 Keys)</strong><span>$59.99 · ¥389/mo</span></div>
+              <div class="tier-row"><strong>Plus (1,600 cr/mo · 10 Keys)</strong><span>¥39/mo · ¥399+/yr</span></div>
+              <div class="tier-row"><strong>Pro (5,600 cr/mo · 25 Keys)</strong><span>¥129/mo · ¥1,356+/yr</span></div>
+              <div class="tier-row"><strong>Max (17,500 cr/mo · 50 Keys)</strong><span>¥389/mo · ¥4,180+/yr</span></div>
             </div>
           </div>
-          <a class="btn-cta" style="justify-content:center;padding:10px 18px;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-pricing-sub" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-pricing-sub">Subscribe Now →</a>
+          <a class="btn-cta" style="justify-content:center;padding:10px 18px;" href="/en/console/?tab=plans">Subscribe Now →</a>
         </article>
 
         <article class="pricing-card">
           <div>
             <span class="price-kicker">Team Governance &amp; Shared Pool</span>
             <h3>Enterprise Seats</h3>
-            <div class="price-headline">$24.99 / ¥168 <small>per seat / month</small></div>
-            <p>Grants <strong>12,000 credits/seat/month</strong> pooled across your organization, supporting 100 active keys, per-member cycle caps, and consolidated audit logs.</p>
+            <div class="price-headline">¥168 <small>per seat / month (¥1,800/yr)</small></div>
+            <p>Grants <strong>6,800 credits/seat/month</strong> pooled across your organization, supporting 100 active keys, per-member cycle caps, and consolidated audit logs.</p>
             <div class="tier-rows">
-              <div class="tier-row"><strong>Monthly Grant / Seat</strong><span>12,000 Credits</span></div>
+              <div class="tier-row"><strong>Monthly Grant / Seat</strong><span>6,800 Credits</span></div>
               <div class="tier-row"><strong>Active API Key Limit</strong><span>100 Scoped Keys</span></div>
-              <div class="tier-row"><strong>Shared Pool Add-ons (50k / 200k)</strong><span>$74.99 / $279.99</span></div>
+              <div class="tier-row"><strong>Shared Pool Add-ons (50k / 200k)</strong><span>¥1,168 / ¥4,480</span></div>
             </div>
           </div>
-          <a class="btn-secondary" style="justify-content:center;" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-pricing-enterprise" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-pricing-enterprise">Start Team Plan →</a>
+          <a class="btn-secondary" style="justify-content:center;" href="/en/console/?tab=plans">Start Team Plan →</a>
         </article>
       </div>
     </div>
@@ -757,11 +759,11 @@ curl -sS https://llmrouter.quukk.com/v1/chat/completions \
     <section class="cta-banner" aria-label="Get started with LLMRouter">
       <div>
         <h2>Connect Every Model Stream with One Key</h2>
-        <p>Issue a <code>uh_live_*</code> token on UniHub and wire up Claude Code, Codex, SuperWagie, or your production backend in under a minute.</p>
+        <p>Issue a <code>uh_live_*</code> token right here inside LLMRouter and wire up Claude Code, Codex, SuperWagie, or your production backend in under a minute.</p>
       </div>
       <div class="cta-banner-btns">
-        <a class="btn-clay" data-unihub-handoff="issue_key" data-handoff-state="llmrouter-en-cta-signup" data-handoff-intent="register" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=issue_key&amp;state=llmrouter-en-cta-signup&amp;intent=register">Get Started Free →</a>
-        <a class="btn-ghost-light" data-unihub-handoff="checkout" data-handoff-state="llmrouter-en-cta-store" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=checkout&amp;state=llmrouter-en-cta-store">View Plans &amp; Packs</a>
+        <a class="btn-clay" data-wanliu-action="register" href="/en/console/?tab=keys&amp;auth=register">Get Started Free →</a>
+        <a class="btn-ghost-light" href="/en/console/?tab=plans">View Plans &amp; Packs</a>
         <a class="btn-ghost-light" href="/en/docs/">Read Docs</a>
       </div>
     </section>
@@ -776,7 +778,8 @@ curl -sS https://llmrouter.quukk.com/v1/chat/completions \
     </div>
     <nav class="footer-nav" aria-label="Footer navigation">
       <a href="/en/">Overview</a>
-      <a data-unihub-handoff="models" data-handoff-state="llmrouter-en-footer-models" href="https://unihub.quukk.com/handoff?app_id=b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab&amp;redirect_uri=https%3A%2F%2Fllmrouter.quukk.com%2F&amp;action=models&amp;state=llmrouter-en-footer-models">Models &amp; Rates</a>
+      <a href="/en/console/?tab=models">Models &amp; Rates</a>
+      <a href="/en/console/">Developer Console</a>
       <a href="/en/docs/">Docs</a>
       <a href="/en/brand/">Brand &amp; Mark</a>
       <a href="https://unihub.quukk.com/" target="_blank" rel="noopener noreferrer">UniHub ↗</a>
@@ -901,59 +904,7 @@ document.querySelectorAll('.copy-btn').forEach(function (btn) {
   });
 });
 
-(function () {
-  var DEFAULT_ORIGIN = 'https://unihub.quukk.com';
-  var DEFAULT_APP_ID = 'b4e9c210-6f3a-4d8e-9a12-7c5f80e319ab';
-  var ALLOWED_ORIGINS = {
-    'https://llmrouter.quukk.com': true,
-    'http://127.0.0.1:3000': true,
-    'http://localhost:3000': true
-  };
-  var REF_KEY = 'unihub_partner_ref';
-
-  function captureRef() {
-    var m = (new URLSearchParams(window.location.search).get('ref') || '').trim();
-    if (/^[A-Za-z0-9]{6,16}$/.test(m)) {
-      var up = m.toUpperCase();
-      try { window.sessionStorage.setItem(REF_KEY, up); } catch (e) {}
-      return up;
-    }
-    try {
-      var s = (window.sessionStorage.getItem(REF_KEY) || '').trim();
-      if (/^[A-Za-z0-9]{6,16}$/.test(s)) return s.toUpperCase();
-    } catch (e) {}
-    return '';
-  }
-
-  function resolveReturnUri() {
-    var orig = window.location.origin;
-    if (!ALLOWED_ORIGINS[orig]) return 'https://llmrouter.quukk.com/';
-    return orig + '/';
-  }
-
-  function syncHandoffLinks(hubOrigin, appId) {
-    var ref = captureRef();
-    var redirectUri = resolveReturnUri();
-    var base = (hubOrigin || DEFAULT_ORIGIN).replace(/\/+$/, '');
-    var aid = appId || DEFAULT_APP_ID;
-    document.querySelectorAll('a[data-unihub-handoff]').forEach(function (el) {
-      var action = el.getAttribute('data-unihub-handoff') || 'issue_key';
-      var state = el.getAttribute('data-handoff-state') || ('llmrouter-en-' + action);
-      var intent = el.getAttribute('data-handoff-intent') || '';
-      var q = new URLSearchParams({
-        app_id: aid,
-        redirect_uri: redirectUri,
-        action: action,
-        state: state
-      });
-      if (intent === 'register') q.set('intent', 'register');
-      if (ref) q.set('ref', ref);
-      el.setAttribute('href', base + '/handoff?' + q.toString());
-    });
-  }
-
-  syncHandoffLinks(DEFAULT_ORIGIN, DEFAULT_APP_ID);
-})();
 </script>
+<script src="/unihub-console.js"></script>
 </body>
 </html>

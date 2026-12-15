@@ -2,10 +2,12 @@ package model
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/QuantumNous/new-api/common"
 
@@ -191,24 +193,136 @@ func GetConfiguredModelChannels() (map[string][]int, error) {
 	return configured, nil
 }
 
+const CatalogFamiliesOptionKey = "CatalogFamilies"
+
+// CatalogFamily defines a canonical model display name and its verified
+// compatibility/snapshot IDs. Can be customized at runtime via the
+// CatalogFamilies option without rebuilding the gateway.
+type CatalogFamily struct {
+	Label   string   `json:"label"`
+	Aliases []string `json:"aliases,omitempty"`
+}
+
 // Only explicitly verified IDs share a catalog entry. Relay dispatch and billing
 // continue to use the requested ID (including pinned snapshots and speed tiers).
-var catalogFamilies = map[string]struct {
-	Label   string
-	Aliases []string
-}{
-	"deepseek-flash": {"DeepSeek V4.1 Flash", []string{
-		"deepseek-v4.1-flash-1214", "deepseek-v4-1-flash-261214", "vanchin/deepseek-v4.1-flash-1214",
-		"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", "deepseek-v4-1-flash-economy-261017",
-	}},
-	"deepseek-v4-1-flash-economy-261017": {"DeepSeek V4.1 Flash Economy", nil},
-	"deepseek-v4-pro":                    {"DeepSeek V4 Pro", []string{"vanchin/deepseek-v4-pro"}},
-	"kimi-k3.1-pro":                      {"Kimi K3.1 Pro", []string{"k3.1-pro", "kimi-k3-1-pro-261024", "kimi/kimi-k3.1-pro"}},
-	"kimi-k2.7-code":                     {"Kimi K2.7 Code", []string{"kimi/kimi-k2.7-code"}},
-	"k3.1-pro-highspeed":                 {"Kimi K3.1 Pro Highspeed", nil},
-	"kimi-for-coding-highspeed":          {"Kimi K2.7 Code Highspeed", nil},
-	"glm-5.3-flash":                      {"GLM-5.3 Flash", []string{"ZHIPU/GLM-5.3-Flash", "glm-5-3-flash-260828"}},
-	"qwen3.8-max":                        {"Qwen3.8-Max", []string{"qwen3.8-max-0902"}},
+var defaultCatalogFamilies = map[string]CatalogFamily{
+	"deepseek-flash": {
+		Label: "DeepSeek V4.1 Flash",
+		Aliases: []string{
+			"deepseek-v4.1-flash-1214", "deepseek-v4-1-flash-261214", "vanchin/deepseek-v4.1-flash-1214",
+			"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", "deepseek-v4-1-flash-economy-261017",
+		},
+	},
+	"deepseek-v4-1-flash-economy-261017": {Label: "DeepSeek V4.1 Flash Economy"},
+	"deepseek-v4-pro":                    {Label: "DeepSeek V4 Pro", Aliases: []string{"vanchin/deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-pro-ga-260813"}},
+	"kimi-k3.1-pro":                      {Label: "Kimi K3.1 Pro", Aliases: []string{"k3.1-pro", "kimi-k3-1-pro-261024", "kimi/kimi-k3.1-pro"}},
+	"kimi-k2.7-code":                     {Label: "Kimi K2.7 Code", Aliases: []string{"kimi/kimi-k2.7-code"}},
+	"k3.1-pro-highspeed":                 {Label: "Kimi K3.1 Pro Highspeed"},
+	"kimi-for-coding-highspeed":          {Label: "Kimi K2.7 Code Highspeed"},
+	"glm-5.3-flash":                      {Label: "GLM-5.3 Flash", Aliases: []string{"ZHIPU/GLM-5.3-Flash", "glm-5-3-flash-260828"}},
+	"qwen3.8-max":                        {Label: "Qwen3.8-Max", Aliases: []string{"qwen3.8-max-0902"}},
+}
+
+var (
+	catalogFamiliesMu       sync.RWMutex
+	catalogFamiliesOverride map[string]CatalogFamily
+)
+
+func parseCatalogFamiliesJSON(raw string) (map[string]CatalogFamily, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || trimmed == "{}" {
+		return nil, nil
+	}
+	var parsed map[string]CatalogFamily
+	if err := common.UnmarshalJsonStr(trimmed, &parsed); err != nil {
+		return nil, fmt.Errorf("invalid %s JSON: %w", CatalogFamiliesOptionKey, err)
+	}
+	cleaned := make(map[string]CatalogFamily, len(parsed))
+	for rawKey, fam := range parsed {
+		canonical := strings.TrimSpace(rawKey)
+		if canonical == "" {
+			return nil, fmt.Errorf("%s contains an empty canonical model ID", CatalogFamiliesOptionKey)
+		}
+		label := strings.TrimSpace(fam.Label)
+		seen := make(map[string]bool, len(fam.Aliases))
+		aliases := make([]string, 0, len(fam.Aliases))
+		for _, rawAlias := range fam.Aliases {
+			alias := strings.TrimSpace(rawAlias)
+			if alias == "" {
+				continue
+			}
+			if alias == canonical {
+				return nil, fmt.Errorf("%s: model %q cannot list itself as an alias", CatalogFamiliesOptionKey, canonical)
+			}
+			if !seen[alias] {
+				seen[alias] = true
+				aliases = append(aliases, alias)
+			}
+		}
+		cleaned[canonical] = CatalogFamily{Label: label, Aliases: aliases}
+	}
+	merged := mergeCatalogFamilies(cleaned)
+	aliasOwners := make(map[string]string)
+	keys := make([]string, 0, len(merged))
+	for k := range merged {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, canonical := range keys {
+		for _, alias := range merged[canonical].Aliases {
+			if prev, exists := aliasOwners[alias]; exists {
+				return nil, fmt.Errorf("%s: alias %q is assigned to both %q and %q", CatalogFamiliesOptionKey, alias, prev, canonical)
+			}
+			aliasOwners[alias] = canonical
+		}
+	}
+	return cleaned, nil
+}
+
+func mergeCatalogFamilies(overrides map[string]CatalogFamily) map[string]CatalogFamily {
+	out := make(map[string]CatalogFamily, len(defaultCatalogFamilies)+len(overrides))
+	for k, v := range defaultCatalogFamilies {
+		out[k] = CatalogFamily{Label: v.Label, Aliases: slices.Clone(v.Aliases)}
+	}
+	for k, v := range overrides {
+		if v.Label == "" && len(v.Aliases) == 0 {
+			delete(out, k)
+			continue
+		}
+		out[k] = CatalogFamily{Label: v.Label, Aliases: slices.Clone(v.Aliases)}
+	}
+	return out
+}
+
+func ValidateCatalogFamiliesJSON(raw string) error {
+	_, err := parseCatalogFamiliesJSON(raw)
+	return err
+}
+
+func UpdateCatalogFamiliesByJSONString(raw string) error {
+	parsed, err := parseCatalogFamiliesJSON(raw)
+	if err != nil {
+		return err
+	}
+	catalogFamiliesMu.Lock()
+	catalogFamiliesOverride = parsed
+	catalogFamiliesMu.Unlock()
+	return nil
+}
+
+func GetCatalogFamiliesCopy() map[string]CatalogFamily {
+	catalogFamiliesMu.RLock()
+	overrides := catalogFamiliesOverride
+	catalogFamiliesMu.RUnlock()
+	return mergeCatalogFamilies(overrides)
+}
+
+func CatalogFamilies2JSONString() string {
+	b, err := common.Marshal(GetCatalogFamiliesCopy())
+	if err != nil {
+		return "{}"
+	}
+	return string(b)
 }
 
 // CatalogModel identifies one selectable model and the legacy IDs accepted by this key.
@@ -220,10 +334,10 @@ type CatalogModel struct {
 
 // Both catalogs use the same projection. A key restricted to an alias sees
 // that ID standalone, as does an operator editing an alias-specific policy.
-func catalogAliases(available func(string) bool, exactNames []string) (map[string][]string, map[string]string) {
+func catalogAliases(families map[string]CatalogFamily, available func(string) bool, exactNames []string) (map[string][]string, map[string]string) {
 	grouped := make(map[string][]string)
 	owners := make(map[string]string)
-	for canonical, family := range catalogFamilies {
+	for canonical, family := range families {
 		if !available(canonical) {
 			continue
 		}
@@ -238,12 +352,13 @@ func catalogAliases(available func(string) bool, exactNames []string) (map[strin
 }
 
 func ManagedCatalogModels(names []string) ([]CatalogModel, error) {
+	families := GetCatalogFamiliesCopy()
 	available := make(map[string]bool, len(names))
 	for _, name := range names {
 		available[name] = true
 	}
 	var candidates []string
-	for canonical, family := range catalogFamilies {
+	for canonical, family := range families {
 		if available[canonical] {
 			candidates = append(candidates, family.Aliases...)
 		}
@@ -255,11 +370,11 @@ func ManagedCatalogModels(names []string) ([]CatalogModel, error) {
 			return nil, err
 		}
 	}
-	grouped, owners := catalogAliases(func(id string) bool { return available[id] }, overrides)
+	grouped, owners := catalogAliases(families, func(id string) bool { return available[id] }, overrides)
 	rows := make([]CatalogModel, 0, len(available)-len(owners))
 	for id := range available {
 		if owners[id] == "" {
-			rows = append(rows, CatalogModel{ID: id, DisplayName: catalogFamilies[id].Label, CompatibilityIDs: grouped[id]})
+			rows = append(rows, CatalogModel{ID: id, DisplayName: families[id].Label, CompatibilityIDs: grouped[id]})
 		}
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].ID < rows[j].ID })
@@ -269,6 +384,7 @@ func ManagedCatalogModels(names []string) ([]CatalogModel, error) {
 // SearchModelsWithChannels augments metadata with concrete configured names.
 // Synthetic rows never persist and never affect the public pricing catalog.
 func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offset, limit int) ([]*Model, int64, error) {
+	families := GetCatalogFamiliesCopy()
 	configured, err := GetConfiguredModelChannels()
 	if err != nil {
 		return nil, 0, err
@@ -280,7 +396,7 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 
 	// A compatibility ID with its own metadata must remain editable. Fold
 	// channel-only names only while the canonical route is configured.
-	grouped, owners := catalogAliases(func(id string) bool { return len(configured[id]) > 0 }, exactNames)
+	grouped, owners := catalogAliases(families, func(id string) bool { return len(configured[id]) > 0 }, exactNames)
 	for _, name := range exactNames {
 		delete(configured, name)
 	}
@@ -290,7 +406,7 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 	term := strings.ToLower(keyword)
 	var extraNames []string
 	if term != "" {
-		for id, family := range catalogFamilies {
+		for id, family := range families {
 			if strings.Contains(strings.ToLower(family.Label), term) {
 				name := id
 				if canonical := owners[id]; canonical != "" {
@@ -325,7 +441,7 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 	}
 	for _, row := range records {
 		if row.NameRule == NameRuleExact {
-			row.DisplayName = catalogFamilies[row.ModelName].Label
+			row.DisplayName = families[row.ModelName].Label
 			row.CompatibilityIDs = grouped[row.ModelName]
 		}
 	}

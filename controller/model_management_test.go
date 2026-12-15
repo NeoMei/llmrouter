@@ -672,7 +672,10 @@ export function parseTaskResult() { return {}; }
 				const canonical = "deepseek-flash"
 				const economy = "deepseek-v4-1-flash-economy-261017"
 				const pro = "deepseek-v4-pro"
-				aliases := []string{"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", economy}
+				aliases := []string{
+					"deepseek-v4.1-flash-1214", "deepseek-v4-1-flash-261214", "vanchin/deepseek-v4.1-flash-1214",
+					"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", economy,
+				}
 				channel := model.Channel{Name: "Flash listing", Key: "fixture", Type: 1, Status: common.ChannelStatusEnabled, Group: "default", Models: strings.Join(append([]string{canonical, pro}, aliases...), ",")}
 				require.NoError(t, channel.Insert())
 				t.Cleanup(func() {

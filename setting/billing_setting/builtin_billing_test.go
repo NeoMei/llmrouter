@@ -185,9 +185,12 @@ func TestDeepSeekBuiltinBilling(t *testing.T) {
 	}
 	for model, want := range map[string]map[string]int{
 		// flash: 1000*0.15 + 2000*0.003 + 500*0.6 = $0.000456 off-peak.
-		"deepseek-flash":               {"off_peak": 228, "peak": 456},
-		"deepseek-v4-flash":            {"off_peak": 228, "peak": 456},
-		"deepseek-v4-flash-vision-exp": {"off_peak": 228, "peak": 456},
+		"deepseek-flash":                   {"off_peak": 228, "peak": 456},
+		"deepseek-v4.1-flash-1214":         {"off_peak": 228, "peak": 456},
+		"deepseek-v4-1-flash-261214":       {"off_peak": 228, "peak": 456},
+		"vanchin/deepseek-v4.1-flash-1214": {"off_peak": 228, "peak": 456},
+		"deepseek-v4-flash":                {"off_peak": 228, "peak": 456},
+		"deepseek-v4-flash-vision-exp":     {"off_peak": 228, "peak": 456},
 		// pro: 1000*0.66 + 2000*0.022 + 500*1.98 = $0.001694 off-peak.
 		"deepseek-v4-pro": {"off_peak": 847, "peak": 1694},
 	} {

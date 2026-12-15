@@ -198,6 +198,7 @@ var catalogFamilies = map[string]struct {
 	Aliases []string
 }{
 	"deepseek-flash": {"DeepSeek V4.1 Flash", []string{
+		"deepseek-v4.1-flash-1214", "deepseek-v4-1-flash-261214", "vanchin/deepseek-v4.1-flash-1214",
 		"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", "deepseek-v4-1-flash-economy-261017",
 	}},
 	"deepseek-v4-1-flash-economy-261017": {"DeepSeek V4.1 Flash Economy", nil},

@@ -721,10 +721,11 @@ export function parseTaskResult() { return {}; }
 				require.NoError(t, meta.Insert())
 				require.Equal(t, meta.Id, search("keyword="+aliases[0]+"&status=enabled", 1)[0].Id)
 				require.Empty(t, search("keyword="+aliases[0]+"&status=disabled", 0))
-				// Explicit operator policy remains directly editable.
+				// Explicit operator policy remains directly editable; aliases[0] is also a substring of aliases[2] (still on canonical).
 				override := model.Model{ModelName: aliases[0], Status: 0}
 				require.NoError(t, override.Insert())
-				require.Equal(t, override.Id, search("keyword="+aliases[0], 1)[0].Id)
+				require.Equal(t, override.Id, search("keyword="+aliases[0]+"&status=disabled", 1)[0].Id)
+				require.Len(t, search("keyword="+aliases[0], 2), 2)
 				require.Equal(t, aliases[1:], search("keyword="+canonical, 1)[0].CompatibilityIDs)
 				require.NoError(t, db.Model(&channel).Update("models", aliases[2]+","+economy).Error)
 				require.Equal(t, aliases[2], search("keyword="+aliases[2], 1)[0].ModelName)

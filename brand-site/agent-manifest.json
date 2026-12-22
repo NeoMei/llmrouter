@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-23",
+  "entity": {
+    "id": "llmrouter",
+    "name": "万流 LLMRouter",
+    "name_zh": "万流",
+    "name_en": "LLMRouter",
+    "type": "SoftwareApplication",
+    "url": "https://llmrouter.quukk.com/",
+    "url_en": "https://llmrouter.quukk.com/en/",
+    "docs_url": "https://llmrouter.quukk.com/docs",
+    "docs_url_en": "https://llmrouter.quukk.com/en/docs/",
+    "summary_zh": "统一大模型与多模态推理 API 网关：原生兼容 OpenAI Chat / Responses 与 Anthropic Messages 协议，覆盖对话、AI 编程专线、向量重排、生图视频、PaddleOCR-VL-1.8 与语音 6 大模态，联动归一 uh_live_* 令牌二阶段结算。",
+    "summary_en": "Unified foundation model and multimodal inference API gateway compatible with OpenAI Chat, OpenAI Responses, and Anthropic Messages protocols across 6 modalities, powered by UniHub uh_live_* two-phase billing."
+  },
+  "ecosystem": {
+    "organization": "quukk",
+    "organization_url": "https://www.quukk.com/",
+    "role_in_ecosystem": "Unified multi-protocol LLM and multimodal inference routing gateway.",
+    "disambiguation": {
+      "vs_apirouter": "LLMRouter serves foundation model & multimodal AI inference; APIRouter (https://apirouter.quukk.com/) serves commercial data & external tool REST APIs / isolated MCP endpoints. Both accept the same UniHub uh_live_* token."
+    }
+  },
+  "discovery": {
+    "llms_txt": "https://llmrouter.quukk.com/llms.txt",
+    "llms_full_txt": "https://llmrouter.quukk.com/llms-full.txt",
+    "sitemap_xml": "https://llmrouter.quukk.com/sitemap.xml",
+    "robots_txt": "https://llmrouter.quukk.com/robots.txt",
+    "brand_guidelines_zh": "https://llmrouter.quukk.com/brand/",
+    "brand_guidelines_en": "https://llmrouter.quukk.com/en/brand/"
+  },
+  "api_protocols": [
+    {
+      "protocol": "OpenAI Chat Completions",
+      "endpoint": "https://llmrouter.quukk.com/v1/chat/completions",
+      "requires_auth": true
+    },
+    {
+      "protocol": "OpenAI Responses",
+      "endpoint": "https://llmrouter.quukk.com/v1/responses",
+      "requires_auth": true
+    },
+    {
+      "protocol": "Anthropic Messages",
+      "endpoint": "https://llmrouter.quukk.com/v1/messages",
+      "requires_auth": true
+    },
+    {
+      "protocol": "Embeddings & Rerank",
+      "endpoint": "https://llmrouter.quukk.com/v1/embeddings",
+      "requires_auth": true
+    }
+  ],
+  "modalities": [
+    "chat-and-reasoning",
+    "high-speed-ai-coding-lane",
+    "embeddings-and-rerank",
+    "image-and-video-generation",
+    "document-layout-ocr-paddleocr-vl-1-8",
+    "speech-asr-and-tts"
+  ],
+  "public_pages": [
+    {
+      "url": "https://llmrouter.quukk.com/",
+      "lang": "zh-CN",
+      "title": "万流 LLMRouter｜统一大模型与多模态推理 API 网关"
+    },
+    {
+      "url": "https://llmrouter.quukk.com/en/",
+      "lang": "en",
+      "title": "Wanliu LLMRouter | Unified Foundation Model & Multimodal Inference API Gateway"
+    },
+    {
+      "url": "https://llmrouter.quukk.com/docs",
+      "lang": "zh-CN",
+      "title": "开发接入文档｜万流 LLMRouter"
+    },
+    {
+      "url": "https://llmrouter.quukk.com/en/docs/",
+      "lang": "en",
+      "title": "Developer Documentation | Wanliu LLMRouter"
+    },
+    {
+      "url": "https://llmrouter.quukk.com/brand/",
+      "lang": "zh-CN",
+      "title": "万流 LLMRouter 品牌与标志规范"
+    },
+    {
+      "url": "https://llmrouter.quukk.com/en/brand/",
+      "lang": "en",
+      "title": "Wanliu LLMRouter Brand Guidelines"
+    }
+  ]
+}

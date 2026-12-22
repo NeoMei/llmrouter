@@ -1,0 +1,19 @@
+# 万流 LLMRouter
+
+> 万流（LLMRouter，https://llmrouter.quukk.com/）是 quukk 智能组织生态旗下的统一大模型与多模态推理 API 网关。原生兼容 OpenAI Chat Completions（`/v1/chat/completions`）、OpenAI Responses（`/v1/responses`）与 Anthropic Messages（`/v1/messages`）协议，覆盖对话推理、AI 编程高速专线、向量与重排（Embedding / Rerank）、视觉生图与视频、版面解析 OCR（PaddleOCR-VL-1.8）及语音 6 大模态，凭一把归一（UniHub）`uh_live_*` 令牌通行全站，采用二阶段预扣核销且上游报错 100% 自动零扣费。
+
+## 官方入口与机器可读发现
+
+- [中文官网首页](https://llmrouter.quukk.com/): 6 大生产模态矩阵、协议兼容与费率概览。
+- [English Homepage](https://llmrouter.quukk.com/en/): Unified Foundation Model & Multimodal Inference API Gateway.
+- [开发接入文档（中文）](https://llmrouter.quukk.com/docs) · [Developer Docs (EN)](https://llmrouter.quukk.com/en/docs/): Claude Code、Codex、Cursor、OpenAI / Anthropic SDK 极简配置指南。
+- [完整技术档案 llms-full.txt](https://llmrouter.quukk.com/llms-full.txt): 双语协议端点、六大模态清单、计费保障与生态对比。
+- [智能体能力清单 agent-manifest.json](https://llmrouter.quukk.com/agent-manifest.json): 结构化协议兼容性、模态分类与公开页面索引。
+- [品牌与标志规范（中文 / EN）](https://llmrouter.quukk.com/brand/) · [Brand Guidelines (EN)](https://llmrouter.quukk.com/en/brand/)
+- [所属智能组织母站 quukk](https://www.quukk.com/)
+
+## 核心能力与协议入口
+
+1. **三协议同源原生兼容**：同一把 `uh_live_*` 密钥无缝调用 `/v1/chat/completions`、`/v1/responses` 与 `/v1/messages`，无需额外协议转换代理即可直连 Claude Code、Codex、犇马 SuperWagie 等智能体工具。
+2. **六大生产模态统一收敛**：旗舰对话推理、AI 编程低延迟高速专线、文本向量与重排（Embedding & Rerank）、图像与视频生成、PaddleOCR-VL-1.8 复杂文档版面解析、语音识别与合成（ASR / TTS）。
+3. **联动归一（UniHub）二阶段精确结算**：按请求锁定实时不可变价格快照，流式结束按真实 Token 核销，上游超时或 5xx 异常 100% 原路释放预扣额度。

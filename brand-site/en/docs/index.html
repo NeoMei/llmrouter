@@ -6,10 +6,13 @@
 <title>LLMRouter Developer Documentation | Multi-Protocol Agent Setup &amp; Multimodal API Guide</title>
 <meta name="description" content="Official integration guide for Wanliu LLMRouter: issue a UniHub uh_live_* token, configure Claude Code, Codex CLI, SuperWagie, and OpenAI SDKs, and reference endpoints across chat, coding, embeddings, rerank, image/video, PaddleOCR-VL-1.8, and speech.">
 <meta name="keywords" content="LLMRouter docs,Wanliu documentation,Claude Code base url,Codex Responses API,PaddleOCR-VL-1.8 API,uh_live token,quukk">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#AA603F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://llmrouter.quukk.com/en/docs/">
+<link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt">
+<link rel="alternate" type="text/plain" title="LLMs Full Reference" href="/llms-full.txt">
+<link rel="describedby" type="application/json" href="/agent-manifest.json">
 <link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/docs">
 <link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/docs/">
 <link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/docs">
@@ -32,13 +35,33 @@
       "description": "Three-step onboarding, coding agent environment setup, six-modality endpoint reference, two-phase settlement protection, and troubleshooting for LLMRouter.",
       "url": "https://llmrouter.quukk.com/en/docs/",
       "inLanguage": "en",
-      "isPartOf": { "@id": "https://llmrouter.quukk.com/#website" }
+      "isPartOf": {
+        "@id": "https://llmrouter.quukk.com/#website"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          "main h1",
+          "main h2",
+          "main p"
+        ]
+      }
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "LLMRouter", "item": "https://llmrouter.quukk.com/en/" },
-        { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://llmrouter.quukk.com/en/docs/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "LLMRouter",
+          "item": "https://llmrouter.quukk.com/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://llmrouter.quukk.com/en/docs/"
+        }
       ]
     }
   ]

@@ -6,10 +6,13 @@
 <title>万流 LLMRouter 开发接入文档｜多协议 Agent 配置与全模态 API 手册</title>
 <meta name="description" content="万流（LLMRouter）官方接入文档：3 分钟获取归一 uh_live_* 密钥，配置 Claude Code、Codex、犇马 SuperWagie 与 OpenAI SDK，查阅对话推理、向量重排、生图视频、PaddleOCR-VL-1.8 与语音全模态端点及二阶段计费排障说明。">
 <meta name="keywords" content="万流开发文档,LLMRouter文档,Claude Code配置,Codex配置,OpenAI兼容网关,PaddleOCR-VL-1.8接口,uh_live鉴权,quukk">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#AA603F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://llmrouter.quukk.com/docs">
+<link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt">
+<link rel="alternate" type="text/plain" title="LLMs Full Reference" href="/llms-full.txt">
+<link rel="describedby" type="application/json" href="/agent-manifest.json">
 <link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/docs">
 <link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/docs/">
 <link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/docs">
@@ -32,13 +35,33 @@
       "description": "万流（LLMRouter）统一大模型网关的三步极简上手、编程智能体环境变量配置、六大模态端点清单、二阶段计费机制与常见错误码排障指南。",
       "url": "https://llmrouter.quukk.com/docs",
       "inLanguage": "zh-CN",
-      "isPartOf": { "@id": "https://llmrouter.quukk.com/#website" }
+      "isPartOf": {
+        "@id": "https://llmrouter.quukk.com/#website"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          "main h1",
+          "main h2",
+          "main p"
+        ]
+      }
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "万流 LLMRouter", "item": "https://llmrouter.quukk.com/" },
-        { "@type": "ListItem", "position": 2, "name": "开发文档", "item": "https://llmrouter.quukk.com/docs" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "万流 LLMRouter",
+          "item": "https://llmrouter.quukk.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "开发文档",
+          "item": "https://llmrouter.quukk.com/docs"
+        }
       ]
     }
   ]

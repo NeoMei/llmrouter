@@ -1,12 +1,29 @@
+# https://llmrouter.quukk.com/robots.txt
+# 万流 LLMRouter — Unified Foundation Model & Multimodal Inference API Gateway
+
 User-agent: *
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Baiduspider
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
 Allow: /en/
 Allow: /docs
 Allow: /en/docs/
 Allow: /brand/
 Allow: /en/brand/
-Disallow: /api/
-Disallow: /dashboard
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /agent-manifest.json
+Disallow: /console
+Disallow: /en/console
 Disallow: /operator-console
+Disallow: /api/
 
 Sitemap: https://llmrouter.quukk.com/sitemap.xml

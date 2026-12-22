@@ -6,10 +6,13 @@
 <title>Wanliu LLMRouter | Unified Foundation Model &amp; Multimodal Inference API Gateway</title>
 <meta name="description" content="Wanliu (LLMRouter) is quukk's unified LLM and multimodal inference API gateway. Native compatibility with OpenAI Chat, Responses, and Anthropic Messages protocols across chat, high-speed coding, embeddings, rerank, image/video generation, PaddleOCR-VL-1.8, and speech — powered by a single UniHub uh_live_* token with two-phase zero-loss billing.">
 <meta name="keywords" content="LLMRouter,Wanliu,LLM API Gateway,Unified AI Gateway,Claude Code,Codex,DeepSeek API,Qwen API,Kimi Code,PaddleOCR-VL-1.8,UniHub,quukk">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#AA603F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://llmrouter.quukk.com/en/">
+<link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt">
+<link rel="alternate" type="text/plain" title="LLMs Full Reference" href="/llms-full.txt">
+<link rel="describedby" type="application/json" href="/agent-manifest.json">
 <link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/">
 <link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/">
 <link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/">
@@ -59,14 +62,22 @@
       "@id": "https://llmrouter.quukk.com/#website",
       "name": "Wanliu LLMRouter",
       "url": "https://llmrouter.quukk.com/",
-      "inLanguage": ["zh-CN", "en"],
-      "publisher": { "@id": "https://llmrouter.quukk.com/#organization" }
+      "inLanguage": [
+        "zh-CN",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://llmrouter.quukk.com/#organization"
+      }
     },
     {
       "@type": "SoftwareApplication",
       "@id": "https://llmrouter.quukk.com/#software",
       "name": "Wanliu LLMRouter",
-      "alternateName": ["Wanliu", "LLMRouter"],
+      "alternateName": [
+        "Wanliu",
+        "LLMRouter"
+      ],
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Web, REST API, SSE, WebSocket",
       "url": "https://llmrouter.quukk.com/en/",
@@ -77,7 +88,70 @@
         "Upstream health probing, high-speed lane routing, and seamless failover",
         "App-scoped UniHub uh_live_* API keys with pay-as-you-go packs, subscriptions, and automatic hold release on upstream errors"
       ],
-      "provider": { "@id": "https://llmrouter.quukk.com/#organization" }
+      "provider": {
+        "@id": "https://llmrouter.quukk.com/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://llmrouter.quukk.com/en/#webpage",
+      "url": "https://llmrouter.quukk.com/en/",
+      "name": "Wanliu LLMRouter | Unified Foundation Model &amp; Multimodal Inference API Gateway",
+      "description": "Wanliu (LLMRouter) is quukk's unified LLM and multimodal inference API gateway. Native compatibility with OpenAI Chat, Responses, and Anthropic Messages protocols across chat, high-speed coding, embeddings, rerank, image/video generation, PaddleOCR-VL-1.8, and speech — powered by a single UniHub uh_live_* token with two-phase zero-loss billing.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://llmrouter.quukk.com/#website"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          "main h1",
+          "main h2",
+          "main p"
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://llmrouter.quukk.com/en/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://llmrouter.quukk.com/en/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://llmrouter.quukk.com/en/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which protocols and AI coding agents does LLMRouter support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "LLMRouter natively supports OpenAI Chat Completions (/v1/chat/completions), OpenAI Responses (/v1/responses), and Anthropic Messages (/v1/messages), plugging directly into Claude Code, Codex, SuperWagie, and official SDKs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which modalities are available through one token?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "One UniHub uh_live_* token unlocks chat & reasoning, low-latency AI coding lanes, embeddings & rerankers, image & video generation, PaddleOCR-VL-1.8 document layout parsing, and speech endpoints."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Am I charged if an upstream model request fails or times out?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Two-phase reserve/settle billing via UniHub automatically releases 100% of reserved credits whenever an upstream error or timeout occurs."
+          }
+        }
+      ]
     }
   ]
 }

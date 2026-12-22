@@ -6,10 +6,13 @@
 <title>万流 LLMRouter｜统一大模型与多模态推理 API 网关</title>
 <meta name="description" content="万流（LLMRouter）是 quukk 旗下统一的大模型与多模态推理 API 网关。兼容 OpenAI、Responses 与 Anthropic Messages 协议，覆盖对话推理、AI 编程高速专线、向量重排、视觉生图视频、PaddleOCR-VL-1.8 版面解析与语音全模态，凭一把归一（UniHub）uh_live_* 令牌通行，二阶段预扣核销且异常零扣费。">
 <meta name="keywords" content="万流,LLMRouter,大模型API网关,统一AI网关,Claude Code接入,Codex接入,DeepSeek API,Qwen API,Kimi Code,PaddleOCR-VL-1.8,归一UniHub,quukk">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#AA603F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://llmrouter.quukk.com/">
+<link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt">
+<link rel="alternate" type="text/plain" title="LLMs Full Reference" href="/llms-full.txt">
+<link rel="describedby" type="application/json" href="/agent-manifest.json">
 <link rel="alternate" hreflang="zh-CN" href="https://llmrouter.quukk.com/">
 <link rel="alternate" hreflang="en" href="https://llmrouter.quukk.com/en/">
 <link rel="alternate" hreflang="x-default" href="https://llmrouter.quukk.com/">
@@ -59,14 +62,22 @@
       "@id": "https://llmrouter.quukk.com/#website",
       "name": "万流 LLMRouter",
       "url": "https://llmrouter.quukk.com/",
-      "inLanguage": ["zh-CN", "en"],
-      "publisher": { "@id": "https://llmrouter.quukk.com/#organization" }
+      "inLanguage": [
+        "zh-CN",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://llmrouter.quukk.com/#organization"
+      }
     },
     {
       "@type": "SoftwareApplication",
       "@id": "https://llmrouter.quukk.com/#software",
       "name": "万流 LLMRouter",
-      "alternateName": ["万流", "LLMRouter"],
+      "alternateName": [
+        "万流",
+        "LLMRouter"
+      ],
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Web, REST API, SSE, WebSocket",
       "url": "https://llmrouter.quukk.com/",
@@ -77,7 +88,70 @@
         "多上游通道健康探测、高低速分层与故障无感切流",
         "联动归一 UniHub 的 uh_live_* 密钥鉴权、按量积分包与订阅双轨计费及异常零扣费保护"
       ],
-      "provider": { "@id": "https://llmrouter.quukk.com/#organization" }
+      "provider": {
+        "@id": "https://llmrouter.quukk.com/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://llmrouter.quukk.com/#webpage",
+      "url": "https://llmrouter.quukk.com/",
+      "name": "万流 LLMRouter｜统一大模型与多模态推理 API 网关",
+      "description": "万流（LLMRouter）是 quukk 旗下统一的大模型与多模态推理 API 网关。兼容 OpenAI、Responses 与 Anthropic Messages 协议，覆盖对话推理、AI 编程高速专线、向量重排、视觉生图视频、PaddleOCR-VL-1.8 版面解析与语音全模态，凭一把归一（UniHub）uh_live_* 令牌通行，二阶段预扣核销且异常零扣费。",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@id": "https://llmrouter.quukk.com/#website"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          "main h1",
+          "main h2",
+          "main p"
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://llmrouter.quukk.com/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://llmrouter.quukk.com/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://llmrouter.quukk.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "万流（LLMRouter）兼容哪些大模型协议与编程工具？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "原生同源支持 OpenAI Chat Completions（/v1/chat/completions）、OpenAI Responses（/v1/responses）与 Anthropic Messages（/v1/messages），可直接接入 Claude Code、Codex、犇马 SuperWagie 及标准 OpenAI / Anthropic SDK。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "万流覆盖哪些多模态能力？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "统一覆盖对话推理、AI 编程高速专线、文本向量与重排（Embedding / Rerank）、视觉生图与视频、PaddleOCR-VL-1.8 复杂文档版面解析以及语音识别合成 6 大模态。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "使用 uh_live_* 令牌调用失败会扣费吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。万流联动归一（UniHub）二阶段预扣核销账本，仅在成功返回有效推理结果时按实核销，上游超时或报错 100% 自动退回预扣额度。"
+          }
+        }
+      ]
     }
   ]
 }

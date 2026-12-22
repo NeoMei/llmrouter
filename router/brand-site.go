@@ -24,6 +24,9 @@ func brandSiteContentType(rel string) string {
 	case ".xml":
 		return "application/xml; charset=utf-8"
 	case ".txt":
+		if rel == "llms.txt" || rel == "llms-full.txt" {
+			return "text/markdown; charset=utf-8"
+		}
 		return "text/plain; charset=utf-8"
 	case ".png":
 		return "image/png"
@@ -166,6 +169,27 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 		if !serveBrandSiteFile(c, siteFS, "sitemap.xml", "public, max-age=3600") {
 			c.Status(http.StatusNotFound)
 		}
+	})
+	r.Match(methods, "/llms.txt", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "llms.txt", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/llms-full.txt", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "llms-full.txt", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/agent-manifest.json", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "agent-manifest.json", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/.well-known/llms.txt", func(c *gin.Context) {
+		c.Redirect(http.StatusMovedPermanently, "/llms.txt")
+	})
+	r.Match(methods, "/.well-known/agent-manifest.json", func(c *gin.Context) {
+		c.Redirect(http.StatusMovedPermanently, "/agent-manifest.json")
 	})
 
 	// /docs and /console serve 200 OK both with and without trailing slash to preserve query parameters.

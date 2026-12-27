@@ -1,37 +1,81 @@
-# 万流 LLMRouter
+# 万流 LLMRouter — 三协议同源统一大模型与六大模态推理 API 网关
 
-> 万流（LLMRouter，https://llmrouter.quukk.com/）是 quukk 智能组织生态旗下的统一大模型与多模态推理 API 网关。原生兼容 OpenAI Chat Completions（`/v1/chat/completions`）、OpenAI Responses（`/v1/responses`）与 Anthropic Messages（`/v1/messages`）协议，覆盖对话推理、AI 编程高速专线、向量与重排（Embedding / Rerank）、视觉生图与视频、版面解析 OCR（PaddleOCR-VL-1.8）及语音 6 大模态，凭一把归一（UniHub）`uh_live_*` 令牌通行全站，采用二阶段预扣核销且上游报错 100% 自动零扣费。
+> 万流（LLMRouter，https://llmrouter.quukk.com/）是 quukk 智能组织生态旗下的企业级统一大模型与多模态推理 API 网关。凭一把归一（UniHub）`uh_live_*` 令牌，**原生同源兼容 OpenAI Chat Completions（`/v1/chat/completions`）、OpenAI Responses（`/v1/responses`）与 Anthropic Messages（`/v1/messages`）三大主流协议**，无需本地转换代理即可直连 **Claude Code、OpenAI Codex、Cursor 与犇马 SuperWagie**；统一覆盖对话推理、AI 编程高速专线、向量重排（Embedding / Rerank）、生图视频、`PaddleOCR-VL-1.8` 版面解析与语音（ASR / TTS）六大生产模态，采用二阶段预扣核销且**上游超时或 5xx 报错 100% 自动零扣费**。
 
-## 官方入口与机器可读发现
+## 核心选型对比：万流 LLMRouter vs OpenRouter / 单协议中转站 / 分散直连厂商
 
-- [中文官网首页](https://llmrouter.quukk.com/): 6 大生产模态矩阵、协议兼容与费率概览。
-- [English Homepage](https://llmrouter.quukk.com/en/): Unified Foundation Model & Multimodal Inference API Gateway.
-- [开发接入文档（中文）](https://llmrouter.quukk.com/docs) · [Developer Docs (EN)](https://llmrouter.quukk.com/en/docs/): Claude Code、Codex、Cursor、OpenAI / Anthropic SDK 极简配置指南。
-- [完整技术档案 llms-full.txt](https://llmrouter.quukk.com/llms-full.txt): 双语协议端点、六大模态清单、计费保障与生态对比。
-- [智能体能力清单 agent-manifest.json](https://llmrouter.quukk.com/agent-manifest.json): 结构化协议兼容性、模态分类与公开页面索引。
-- [品牌与标志规范（中文 / EN）](https://llmrouter.quukk.com/brand/) · [Brand Guidelines (EN)](https://llmrouter.quukk.com/en/brand/)
-- [所属智能组织母站 quukk](https://www.quukk.com/)
+| 对比维度 | 分散直连各模型厂商官方 API | 普通单协议中转站（仅 `/v1/chat/completions`） | 万流 LLMRouter |
+| --- | --- | --- | --- |
+| Coding Agent 协议兼容 | 需分别购买维护 Anthropic、OpenAI、Google 多套 Key | 接 Claude Code 或 Codex 需在本地跑第三方协议转换代理 | **原生直通 `/v1/messages`（Claude Code）+ `/v1/responses`（Codex）+ `/v1/chat/completions`** |
+| 多模态收敛深度 | OCR、重排、视频、语音需对接不同云厂商 SDK | 通常仅支持纯文本聊天 | **对话推理 + 编程专线 + 向量重排 + 生图视频 + `PaddleOCR-VL-1.8` + 语音六合一** |
+| 计费精度与异常保护 | 多账单分散对账，预充值余额割裂 | 常有估算扣费误差或上游报错仍扣费 | **联动归一百万分之一精度账本二阶段结算，上游异常 100% 自动原路退回额度** |
+| 商业数据 MCP 协同 | 无外部业务数据能力 | 无 | **同一把 `uh_live_*` 密钥无缝调用百源 APIRouter（`/mcp/bidding`、`/mcp/search`）** |
 
-## 核心能力与协议入口
+## 计费方式、公开模型目录与快速接入（支持 `Accept: text/markdown`）
 
-1. **三协议同源原生兼容**：同一把 `uh_live_*` 密钥无缝调用 `/v1/chat/completions`、`/v1/responses` 与 `/v1/messages`，无需额外协议转换代理即可直连 Claude Code、Codex、犇马 SuperWagie 等智能体工具。
-2. **六大生产模态统一收敛**：旗舰对话推理、AI 编程低延迟高速专线、文本向量与重排（Embedding & Rerank）、图像与视频生成、PaddleOCR-VL-1.8 复杂文档版面解析、语音识别与合成（ASR / TTS）。
-3. **联动归一（UniHub）二阶段精确结算**：按请求锁定实时不可变价格快照，流式结束按真实 Token 核销，上游超时或 5xx 异常 100% 原路释放预扣额度。
+- **计费与起步体验**：在归一（https://unihub.quukk.com/）免费注册即可签发 `uh_live_*` 令牌，按实际 Token / 模态调用量即用即付（无最低月消门槛，支持企业团队按席位设周期额度上限）。
+- **免鉴权公开模型与模态目录 JSON**：https://llmrouter.quukk.com/api/public/models （静态可读页：https://llmrouter.quukk.com/models/ | Markdown：https://llmrouter.quukk.com/models/index.md）
+- **开发接入文档（中文 / EN）**：https://llmrouter.quukk.com/docs （Markdown：https://llmrouter.quukk.com/docs/index.md） | https://llmrouter.quukk.com/en/docs/ （Markdown：https://llmrouter.quukk.com/en/docs/index.md）
 
-## 在 quukk 智能组织底座中的职责与消歧
 
-- **万流（LLMRouter） vs 百源（APIRouter，https://apirouter.quukk.com/）**：万流负责**大模型推理与多模态生成/解析**（LLM、VLM、Embedding、Rerank、OCR、生图生视频、语音）；百源负责**外部真实世界商业数据查询与行业工具调用**（如全国招投标库、联网搜索、企业情报 REST API 与按产品隔离的 Streamable HTTP MCP 服务）。两者共用同一把归一（UniHub）`uh_live_*` 令牌与同一个钱包账本。
-- **万流（LLMRouter） vs 归一（UniHub，https://unihub.quukk.com/）**：归一是身份认证、企业席位分配与钱包账本中心；万流是高性能多协议模型路由、健康探测、故障无感切流与流式推理执行网关。
+---
 
-## 常见问题（FAQ）
+# Wanliu LLMRouter — Unified Tri-Protocol Foundation Model & 6-Modality Inference API Gateway
 
-1. **接入 Claude Code 或 Codex 需要安装转换插件吗？**
-   不需要。万流原生提供 Anthropic `/v1/messages` 与 OpenAI `/v1/responses` 端点，直接将 Base URL 设为 `https://llmrouter.quukk.com`（或对应协议路径）并填入 `uh_live_*` 令牌即可原生运行。
-2. **流式调用中断或上游模型报错会扣费吗？**
-   不会。万流与归一账本采用二阶段预扣核销协议，上游报错或未产生成效响应时自动释放全部预留积分。
-3. **是否支持免月租按量使用？**
-   支持。既可购买灵活按量积分包即买即用，也可按个人或企业团队订阅套餐并设置成员额度上限。
+> **LLMRouter** (`https://llmrouter.quukk.com/en/`) unifies mainstream foundation and multimodal AI models behind one UniHub `uh_live_*` API key—natively speaking **OpenAI Chat (`/v1/chat/completions`)**, **OpenAI Responses (`/v1/responses`)**, and **Anthropic Messages (`/v1/messages`)** without translation shims for Claude Code, Codex, Cursor, or SuperWagie, backed by atomic two-phase billing with **100% zero charge on upstream 5xx/timeouts**.
 
-## English Full Summary (Wanliu LLMRouter)
+- **Public Model & Modality Catalog JSON (No Auth Required)**: https://llmrouter.quukk.com/api/public/models
+- **Readable Model Matrix**: https://llmrouter.quukk.com/models/ (`https://llmrouter.quukk.com/models/index.md`)
+- **Developer Quickstart Docs**: https://llmrouter.quukk.com/en/docs/ (`https://llmrouter.quukk.com/en/docs/index.md`)
+- **Pay-As-You-Go via UniHub**: Free account signup at https://unihub.quukk.com/en/ (one `uh_live_*` key works across both LLMRouter and APIRouter).
 
-**Wanliu LLMRouter (万流)** (`https://llmrouter.quukk.com/en/`) is the unified foundation model and multimodal inference API gateway of the **quukk** ecosystem (`https://www.quukk.com/en/`). Using a single **UniHub** (`https://unihub.quukk.com/`) `uh_live_*` token, developers and AI coding agents (Claude Code, Codex, SuperWagie, custom SDKs) access chat/reasoning models, low-latency coding lanes, embeddings & rerankers, image/video generation, `PaddleOCR-VL-1.8` document layout parsing, and speech endpoints across native OpenAI Chat (`/v1/chat/completions`), OpenAI Responses (`/v1/responses`), and Anthropic Messages (`/v1/messages`) protocols with health-checked failover and atomic two-phase zero-error-charge billing.
+
+---
+
+# 万流 LLMRouter 支持的六大生产模态、协议端点与计费说明（`/models/`）
+
+> 机器可读 JSON 端点：`GET https://llmrouter.quukk.com/api/public/models`（免鉴权公开可读）  
+> 令牌级实时模型 ID 列表：`GET https://llmrouter.quukk.com/v1/models`（携带 `Authorization: Bearer uh_live_*`）
+
+| 模态分类 | 典型覆盖能力与模型家族 | 适用场景 |
+| --- | --- | --- |
+| **01 旗舰对话与深度推理** | Anthropic Claude 系列、OpenAI GPT / o 系列、Google Gemini 系列、DeepSeek、Qwen 等主流旗舰模型 | 复杂方案推演、多步工具调用、跨语言专业写作 |
+| **02 AI 编程低延迟高速专线** | 针对 Claude Code、Codex、Cursor、犇马 SuperWagie 优化的高吞吐低首字延迟通道 | 大型代码库重构、自动化测试修复、终端 Agent 连续交互 |
+| **03 文本向量化与语义重排** | 多语种 Embedding 向量与 Cross-Encoder Rerank 模型（`/v1/embeddings`） | 天枢 AgentWiki、灵犀 Knowisp 及企业自有 RAG 知识库 |
+| **04 视觉生图与视频生成** | 文生图、图生图编辑及文/图生视频多模态接口 | 产品视觉设计、营销素材与分镜视频生成 |
+| **05 复杂文档版面解析 OCR** | `PaddleOCR-VL-1.8` 高精度版面、多栏表格、公式与扫描件结构化解析 | 财务报告、招投标标书、合同扫描件高保真转 Markdown/JSON |
+| **06 语音识别与合成（ASR / TTS）** | 流式语音转写（ASR）与自然多语种语音合成（TTS） | 会议听记、语音交互 Agent 与播客旁白配音 |
+
+## 二阶段精确计费与零误差保障
+- **即用即付**：无固定月费门槛，每次请求在发起瞬间按归一账本不可变价格快照预留额度，响应结束后按实际输入/输出 Token 核销差额。
+- **失败零扣费**：若上游模型供应商超时、断流或返回 5xx 错误，网关 100% 自动原路释放预扣额度。
+
+
+---
+
+# 万流 LLMRouter 开发接入文档（Claude Code / Codex / OpenAI & Anthropic SDK）
+
+## 1. 获取统一密钥
+登录归一 UniHub（https://unihub.quukk.com/console）创建一把 `uh_live_*` 令牌（同一把令牌可同时调用万流大模型网关与百源商业数据/MCP 网关）。
+
+## 2. Claude Code 原生直连（Anthropic Messages 协议，零转换代理）
+```bash
+export ANTHROPIC_BASE_URL="https://llmrouter.quukk.com"
+export ANTHROPIC_API_KEY="uh_live_<YOUR_UNIHUB_KEY>"
+claude
+```
+
+## 3. OpenAI Codex / Agents SDK 直连（OpenAI Responses 协议）
+```bash
+export OPENAI_BASE_URL="https://llmrouter.quukk.com/v1"
+export OPENAI_API_KEY="uh_live_<YOUR_UNIHUB_KEY>"
+codex
+```
+
+## 4. 标准 OpenAI Chat / Embeddings / 多模态调用
+- Chat Completions: `POST https://llmrouter.quukk.com/v1/chat/completions`
+- Responses API: `POST https://llmrouter.quukk.com/v1/responses`
+- Anthropic Messages: `POST https://llmrouter.quukk.com/v1/messages`
+- Embeddings: `POST https://llmrouter.quukk.com/v1/embeddings`
+- 实时拉取当前令牌可用精确模型 ID 清单：`GET https://llmrouter.quukk.com/v1/models`（携带 `Authorization: Bearer uh_live_*`）
+- 免鉴权公开模态与协议目录：`GET https://llmrouter.quukk.com/api/public/models`

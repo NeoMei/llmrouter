@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-23",
+  "generated_at": "2026-12-27",
   "entity": {
     "id": "llmrouter",
     "name": "万流 LLMRouter",
@@ -28,7 +28,13 @@
     "sitemap_xml": "https://llmrouter.quukk.com/sitemap.xml",
     "robots_txt": "https://llmrouter.quukk.com/robots.txt",
     "brand_guidelines_zh": "https://llmrouter.quukk.com/brand/",
-    "brand_guidelines_en": "https://llmrouter.quukk.com/en/brand/"
+    "brand_guidelines_en": "https://llmrouter.quukk.com/en/brand/",
+    "agent_card": "https://llmrouter.quukk.com/.well-known/agent.json",
+    "public_models_json": "https://llmrouter.quukk.com/api/public/models",
+    "models_page": "https://llmrouter.quukk.com/models/",
+    "models_md": "https://llmrouter.quukk.com/models/index.md",
+    "home_md": "https://llmrouter.quukk.com/index.md",
+    "docs_md": "https://llmrouter.quukk.com/docs/index.md"
   },
   "api_protocols": [
     {
@@ -90,6 +96,18 @@
       "url": "https://llmrouter.quukk.com/en/brand/",
       "lang": "en",
       "title": "Wanliu LLMRouter Brand Guidelines"
+    },
+    {
+      "url": "https://llmrouter.quukk.com/models/",
+      "lang": "zh-CN",
+      "title": "支持模型家族、六大模态矩阵与计费机制｜万流 LLMRouter"
     }
-  ]
+  ],
+  "status": "production",
+  "pricing": {
+    "model": "pay_as_you_go_two_phase_microcredit",
+    "free_signup": "https://unihub.quukk.com/",
+    "summary_zh": "免费注册归一账户签发 uh_live_* 令牌，按实际消耗 Token 即用即付，无月消门槛，上游超时或 5xx 报错 100% 自动零扣费。",
+    "summary_en": "Free UniHub registration to mint a uh_live_* token; pay-as-you-go per actual token with 100% automatic hold release on upstream errors."
+  }
 }

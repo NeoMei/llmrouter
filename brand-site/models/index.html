@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>支持模型家族、六大模态矩阵与计费机制｜万流 LLMRouter</title>
+  <meta name="description" content="万流（LLMRouter）公开模型与六大生产模态目录：涵盖 Claude、GPT、Gemini、DeepSeek、Qwen、PaddleOCR-VL-1.8 及向量重排、生图视频、语音模型，原生兼容 OpenAI Chat/Responses 与 Anthropic Messages 协议。">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://llmrouter.quukk.com/models/">
+  <link rel="alternate" type="text/markdown" href="https://llmrouter.quukk.com/models/index.md">
+  <link rel="alternate" type="application/json" href="https://llmrouter.quukk.com/api/public/models">
+  <link rel="describedby" type="application/json" href="https://llmrouter.quukk.com/agent-manifest.json">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body style="max-width:940px;margin:0 auto;padding:36px 22px 64px;font-family:system-ui,-apple-system,sans-serif;line-height:1.75;color:#0f172a;background:#f8fafc">
+  <header style="border-bottom:1px solid #e2e8f0;padding-bottom:20px;margin-bottom:28px">
+    <nav aria-label="万流导航" style="display:flex;gap:16px;flex-wrap:wrap;font-size:.95rem"><a href="/">万流首页</a><a href="/docs">开发接入文档</a><a href="/api/public/models">公开模型 JSON</a><a href="/en/">English</a><a href="https://www.quukk.com/">quukk 生态</a></nav>
+    <h1 style="margin:16px 0 8px;font-size:2rem">万流 LLMRouter 六大生产模态与协议兼容目录</h1>
+    <p style="margin:0;color:#475569">一把归一 <code>uh_live_*</code> 令牌同源直通 OpenAI Chat（<code>/v1/chat/completions</code>）、OpenAI Responses（<code>/v1/responses</code>）与 Anthropic Messages（<code>/v1/messages</code>），二阶段精确核销且上游报错 100% 零扣费。</p>
+  </header>
+  <main>
+    <section>
+      <h2>一、六大生产模态覆盖矩阵</h2>
+      <ul>
+        <li><strong>01 旗舰对话与深度推理</strong>：聚合 Anthropic Claude、OpenAI GPT / o 系列、Google Gemini、DeepSeek、Qwen 等主流旗舰推理与工具调用模型。</li>
+        <li><strong>02 AI 编程低延迟高速专线</strong>：面向 Claude Code、OpenAI Codex、Cursor 与犇马 SuperWagie 深度调优的高吞吐编程通道。</li>
+        <li><strong>03 文本向量化与语义重排（Embedding &amp; Rerank）</strong>：标准 <code>/v1/embeddings</code> 协议支撑企业 RAG 与知识图谱检索。</li>
+        <li><strong>04 图像与视频多模态生成</strong>：统一接口调用主流文生图、图像编辑与视频生成模型。</li>
+        <li><strong>05 复杂版面解析 OCR（<code>PaddleOCR-VL-1.8</code>）</strong>：高保真提取研报、合同、标书中的多栏排版、跨页表格与公式。</li>
+        <li><strong>06 语音识别与合成（ASR / TTS）</strong>：低延迟语音转写与多语种自然语音合成。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>二、机器可读接口与计费说明</h2>
+      <ul>
+        <li><strong>免鉴权公开目录 JSON</strong>：<a href="/api/public/models"><code>GET https://llmrouter.quukk.com/api/public/models</code></a></li>
+        <li><strong>令牌可用精确模型 ID 查询</strong>：<code>GET https://llmrouter.quukk.com/v1/models</code>（请求头携带 <code>Authorization: Bearer uh_live_*</code>）</li>
+        <li><strong>即用即付 &amp; 失败零扣费</strong>：前往 <a href="https://unihub.quukk.com/">归一 UniHub</a> 免费注册签发密钥，无最低月消，按请求锁定不可变价格快照，上游超时或 5xx 异常自动释放 100% 预扣额度。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "gateway": "万流 LLMRouter",
+  "url": "https://llmrouter.quukk.com/",
+  "docsUrl": "https://llmrouter.quukk.com/docs",
+  "authentication": "Authorization: Bearer uh_live_<YOUR_UNIHUB_KEY> (or x-api-key for Anthropic Messages)",
+  "billing": {
+    "hub": "https://unihub.quukk.com/",
+    "mode": "pay_as_you_go_two_phase_reserve_settle",
+    "precision": "10^-6 micro-credit immutable price snapshot per request",
+    "upstreamErrorCharge": "0 (100% automatic hold release on upstream timeout or 5xx)",
+    "liveTokenModelListEndpoint": "GET https://llmrouter.quukk.com/v1/models (with Bearer uh_live_*)"
+  },
+  "protocols": [
+    {
+      "name": "OpenAI Chat Completions",
+      "endpoint": "https://llmrouter.quukk.com/v1/chat/completions",
+      "compatibleClients": [
+        "OpenAI SDK",
+        "Cursor",
+        "SuperWagie",
+        "LangChain",
+        "LlamaIndex"
+      ]
+    },
+    {
+      "name": "OpenAI Responses",
+      "endpoint": "https://llmrouter.quukk.com/v1/responses",
+      "compatibleClients": [
+        "OpenAI Codex CLI",
+        "OpenAI Agents SDK"
+      ]
+    },
+    {
+      "name": "Anthropic Messages",
+      "endpoint": "https://llmrouter.quukk.com/v1/messages",
+      "compatibleClients": [
+        "Claude Code CLI",
+        "Anthropic SDK"
+      ]
+    },
+    {
+      "name": "Embeddings & Rerank",
+      "endpoint": "https://llmrouter.quukk.com/v1/embeddings",
+      "compatibleClients": [
+        "RAG pipelines",
+        "AgentWiki",
+        "Knowisp"
+      ]
+    }
+  ],
+  "modalities": [
+    {
+      "id": "chat-and-reasoning",
+      "name_zh": "旗舰对话与深度推理",
+      "name_en": "Flagship Chat & Deep Reasoning",
+      "families": [
+        "Anthropic Claude",
+        "OpenAI GPT / o-series",
+        "Google Gemini",
+        "DeepSeek",
+        "Qwen"
+      ]
+    },
+    {
+      "id": "high-speed-ai-coding-lane",
+      "name_zh": "AI 编程低延迟高速专线",
+      "name_en": "Low-Latency AI Coding Dedicated Lane",
+      "families": [
+        "Claude Coding",
+        "GPT / Codex Coding",
+        "Qwen-Coder / DeepSeek-Coder"
+      ]
+    },
+    {
+      "id": "embeddings-and-rerank",
+      "name_zh": "文本向量化与语义重排",
+      "name_en": "Text Embeddings & Semantic Rerank",
+      "families": [
+        "Multilingual Embeddings",
+        "Cross-Encoder Rerankers"
+      ]
+    },
+    {
+      "id": "image-and-video-generation",
+      "name_zh": "多模态图像与视频生成",
+      "name_en": "Multimodal Image & Video Generation",
+      "families": [
+        "Image Generation & Editing",
+        "Text/Image-to-Video"
+      ]
+    },
+    {
+      "id": "document-layout-ocr",
+      "name_zh": "复杂文档版面解析 OCR",
+      "name_en": "Document Layout Parsing & OCR",
+      "families": [
+        "PaddleOCR-VL-1.8"
+      ]
+    },
+    {
+      "id": "speech-asr-and-tts",
+      "name_zh": "语音识别与自然语音合成",
+      "name_en": "Speech Recognition (ASR) & Synthesis (TTS)",
+      "families": [
+        "Streaming ASR",
+        "Multilingual TTS"
+      ]
+    }
+  ]
+}

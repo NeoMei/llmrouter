@@ -23,6 +23,8 @@ func brandSiteContentType(rel string) string {
 		return "image/svg+xml"
 	case ".xml":
 		return "application/xml; charset=utf-8"
+	case ".md":
+		return "text/markdown; charset=utf-8"
 	case ".txt":
 		if rel == "llms.txt" || rel == "llms-full.txt" {
 			return "text/markdown; charset=utf-8"
@@ -40,6 +42,10 @@ func brandSiteContentType(rel string) string {
 	}
 }
 
+func brandWantsMarkdown(c *gin.Context) bool {
+	return strings.Contains(strings.ToLower(c.GetHeader("Accept")), "text/markdown")
+}
+
 func serveBrandSiteFile(c *gin.Context, siteFS fs.FS, relPath string, cacheHeader string) bool {
 	if siteFS == nil {
 		return false
@@ -52,6 +58,7 @@ func serveBrandSiteFile(c *gin.Context, siteFS fs.FS, relPath string, cacheHeade
 	if err != nil {
 		return false
 	}
+	c.Header("Vary", "Accept")
 	if cacheHeader != "" {
 		c.Header("Cache-Control", cacheHeader)
 	}
@@ -79,6 +86,9 @@ func serveBrandSiteSubtree(c *gin.Context, siteFS fs.FS, prefix string, rawSubpa
 	}
 	trimmed := strings.TrimPrefix(rawSubpath, "/")
 	if trimmed == "" {
+		if brandWantsMarkdown(c) && serveBrandSiteFile(c, siteFS, prefix+"/index.md", "public, max-age=300") {
+			return
+		}
 		if serveBrandSiteFile(c, siteFS, prefix+"/index.html", "public, max-age=300") {
 			return
 		}
@@ -111,6 +121,9 @@ func serveBrandSiteSubtree(c *gin.Context, siteFS fs.FS, prefix string, rawSubpa
 		return
 	}
 	dirClean := strings.TrimSuffix(trimmed, "/")
+	if brandWantsMarkdown(c) && serveBrandSiteFile(c, siteFS, prefix+"/"+dirClean+"/index.md", "public, max-age=300") {
+		return
+	}
 	if serveBrandSiteFile(c, siteFS, prefix+"/"+dirClean+"/index.html", "public, max-age=300") {
 		return
 	}
@@ -130,7 +143,15 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 	}
 
 	r.Match(methods, "/", func(c *gin.Context) {
+		if brandWantsMarkdown(c) && serveBrandSiteFile(c, siteFS, "index.md", "public, max-age=300") {
+			return
+		}
 		if !serveBrandSiteFile(c, siteFS, "index.html", "public, max-age=300") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/index.md", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "index.md", "public, max-age=300") {
 			c.Status(http.StatusNotFound)
 		}
 	})
@@ -191,9 +212,27 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 	r.Match(methods, "/.well-known/agent-manifest.json", func(c *gin.Context) {
 		c.Redirect(http.StatusMovedPermanently, "/agent-manifest.json")
 	})
+	r.Match(methods, "/.well-known/agent.json", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, ".well-known/agent.json", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/api/public/models", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "api/public/models", "public, max-age=300") {
+			c.Status(http.StatusNotFound)
+		}
+	})
+	r.Match(methods, "/8f4b2c1d9e7a3b5ca1e2d3c4b5a69788.txt", func(c *gin.Context) {
+		if !serveBrandSiteFile(c, siteFS, "8f4b2c1d9e7a3b5ca1e2d3c4b5a69788.txt", "public, max-age=3600") {
+			c.Status(http.StatusNotFound)
+		}
+	})
 
 	// /docs and /console serve 200 OK both with and without trailing slash to preserve query parameters.
 	r.Match(methods, "/docs", func(c *gin.Context) {
+		if brandWantsMarkdown(c) && serveBrandSiteFile(c, siteFS, "docs/index.md", "public, max-age=300") {
+			return
+		}
 		if !serveBrandSiteFile(c, siteFS, "docs/index.html", "public, max-age=300") {
 			c.Status(http.StatusNotFound)
 		}
@@ -210,7 +249,7 @@ func registerBrandSiteRoutes(r *gin.Engine, siteFS fs.FS) {
 		serveBrandSiteSubtree(c, siteFS, "console", c.Param("filepath"))
 	})
 
-	for _, section := range []string{"brand", "en"} {
+	for _, section := range []string{"brand", "models", "en"} {
 		sec := section
 		r.Match(methods, "/"+sec, func(c *gin.Context) {
 			c.Redirect(http.StatusMovedPermanently, appendRawQuery("/"+sec+"/", c.Request.URL.RawQuery))

@@ -40,8 +40,13 @@ func SetWebRouter(router *gin.Engine, assets WebAssets, pluginDispatcher gin.Han
 		middleware.Cache(),
 		middleware.ServeFrontendFiles(frontendFS),
 		func(c *gin.Context) {
+			p := c.Request.URL.Path
 			if strings.HasPrefix(c.Request.RequestURI, "/v1") || strings.HasPrefix(c.Request.RequestURI, "/api") || strings.HasPrefix(c.Request.RequestURI, "/assets") {
 				controller.RelayNotFound(c)
+				return
+			}
+			if strings.HasPrefix(p, "/.well-known/") || strings.HasSuffix(p, ".json") || strings.HasSuffix(p, ".md") || strings.HasSuffix(p, ".xml") || strings.HasSuffix(p, ".txt") || strings.HasSuffix(p, ".yaml") || strings.HasSuffix(p, ".yml") {
+				c.JSON(http.StatusNotFound, gin.H{"error": "not_found"})
 				return
 			}
 			c.Header("Cache-Control", "no-cache")

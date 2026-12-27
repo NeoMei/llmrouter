@@ -1,0 +1,20 @@
+{
+  "name": "万流 LLMRouter",
+  "description": "Unified foundation model and 6-modality inference API gateway natively compatible with OpenAI Chat, OpenAI Responses, and Anthropic Messages.",
+  "description_zh": "三协议同源（OpenAI Chat / Responses / Anthropic Messages）与六大模态统一大模型推理网关，联动归一 uh_live_* 二阶段报错零扣费结算。",
+  "url": "https://llmrouter.quukk.com/",
+  "provider": {
+    "organization": "quukk",
+    "url": "https://www.quukk.com/"
+  },
+  "documentationUrl": "https://llmrouter.quukk.com/docs/index.md",
+  "publicModelCatalogUrl": "https://llmrouter.quukk.com/api/public/models",
+  "capabilities": {
+    "streaming": true,
+    "contentNegotiation": [
+      "text/markdown",
+      "application/json",
+      "text/html"
+    ]
+  }
+}

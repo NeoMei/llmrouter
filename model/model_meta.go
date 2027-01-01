@@ -210,17 +210,84 @@ var defaultCatalogFamilies = map[string]CatalogFamily{
 		Label: "DeepSeek V4.1 Flash",
 		Aliases: []string{
 			"deepseek-v4.1-flash-1214", "deepseek-v4-1-flash-261214", "vanchin/deepseek-v4.1-flash-1214",
-			"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017", "deepseek-v4-1-flash-economy-261017",
+			"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017",
+			"deepseek-v4-1-flash-economy-261017",
+			"DeepSeek-V4.1-Flash", "DeepSeek-V4.1-Flash-1214", "DeepSeek-V4.1-Flash-1017",
 		},
 	},
 	"deepseek-v4-1-flash-economy-261017": {Label: "DeepSeek V4.1 Flash Economy"},
-	"deepseek-v4-pro":                    {Label: "DeepSeek V4 Pro", Aliases: []string{"vanchin/deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-pro-ga-260813"}},
-	"kimi-k3.1-pro":                      {Label: "Kimi K3.1 Pro", Aliases: []string{"k3.1-pro", "kimi-k3-1-pro-261024", "kimi/kimi-k3.1-pro"}},
-	"kimi-k2.7-code":                     {Label: "Kimi K2.7 Code", Aliases: []string{"kimi/kimi-k2.7-code"}},
-	"k3.1-pro-highspeed":                 {Label: "Kimi K3.1 Pro Highspeed"},
-	"kimi-for-coding-highspeed":          {Label: "Kimi K2.7 Code Highspeed"},
-	"glm-5.3-flash":                      {Label: "GLM-5.3 Flash", Aliases: []string{"ZHIPU/GLM-5.3-Flash", "glm-5-3-flash-260828"}},
-	"qwen3.8-max":                        {Label: "Qwen3.8-Max", Aliases: []string{"qwen3.8-max-0902"}},
+	"DeepSeek-V4-Flash": {
+		Label:   "DeepSeek V4 Flash",
+		Aliases: []string{"DeepSeek-V4-Flash-0731", "DeepSeek-V4-Flash-A"},
+	},
+	"deepseek-v4-pro": {
+		Label: "DeepSeek V4 Pro",
+		Aliases: []string{
+			"vanchin/deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-pro-ga-260813",
+			"DeepSeek-V4-Pro", "DeepSeek-V4-Pro-0813", "DeepSeek-V4-Pro-0817", "DeepSeek-V4-Pro-A",
+		},
+	},
+	"glm-5": {
+		Aliases: []string{"GLM-5-Pro"},
+	},
+	"GLM-5.1": {
+		Aliases: []string{"GLM-5.1-A"},
+	},
+	"glm-5.3": {
+		Aliases: []string{"GLM-5.3"},
+	},
+	"glm-5.3-flash": {
+		Label:   "GLM-5.3 Flash",
+		Aliases: []string{"ZHIPU/GLM-5.3-Flash", "glm-5-3-flash-260828", "GLM-5.3-Flash"},
+	},
+	"kimi-k2.5": {
+		Aliases: []string{"Kimi-K2.5-A"},
+	},
+	"kimi-k2.7-code": {
+		Label:   "Kimi K2.7 Code",
+		Aliases: []string{"kimi/kimi-k2.7-code", "Kimi-K2.7-Code-A"},
+	},
+	"k3": {
+		Aliases: []string{"Kimi-K3", "Kimi-K3-A"},
+	},
+	"kimi-k3.1-pro": {
+		Label:   "Kimi K3.1 Pro",
+		Aliases: []string{"k3.1-pro", "kimi-k3-1-pro-261024", "kimi/kimi-k3.1-pro", "Kimi-K3.1-Pro"},
+	},
+	"k3.1-pro-highspeed":        {Label: "Kimi K3.1 Pro Highspeed"},
+	"kimi-for-coding-highspeed": {Label: "Kimi K2.7 Code Highspeed"},
+	"kimi-k3.2-flash": {
+		Label:   "Kimi K3.2 Flash",
+		Aliases: []string{"k3.2-flash"},
+	},
+	"MiniMax-M2.5": {
+		Aliases: []string{"MiniMax-M2.5-A"},
+	},
+	"qwen3.6-plus": {
+		Aliases: []string{"Qwen3.6-Plus-A"},
+	},
+	"qwen3.7-plus": {
+		Aliases: []string{"Qwen3.7-Plus-A"},
+	},
+	"qwen3.8-max": {
+		Label:   "Qwen3.8-Max",
+		Aliases: []string{"qwen3.8-max-0902", "Qwen3.8-Max"},
+	},
+	"text-embedding-v4": {
+		Aliases: []string{"Text-Embedding-V4-A"},
+	},
+	"gte-rerank-v2": {
+		Aliases: []string{"GTE-Rerank-V2-A"},
+	},
+	"TeleChat3-438B-A24B": {
+		Aliases: []string{"TeleChat3-438B-A24B-Free"},
+	},
+	"Xing4.0-29B-A4B": {
+		Aliases: []string{"Xing4.0-29B-A4B-Free"},
+	},
+	"Xing4.1-Preview": {
+		Aliases: []string{"Xing4.1-Preview-Free"},
+	},
 }
 
 var (

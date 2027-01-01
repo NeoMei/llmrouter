@@ -213,13 +213,10 @@ var defaultCatalogFamilies = map[string]CatalogFamily{
 			"deepseek-v4-1-flash-261017", "deepseek-v4.1-flash-1017", "vanchin/deepseek-v4.1-flash-1017",
 			"deepseek-v4-1-flash-economy-261017",
 			"DeepSeek-V4.1-Flash", "DeepSeek-V4.1-Flash-1214", "DeepSeek-V4.1-Flash-1017",
+			"DeepSeek-V4-Flash", "DeepSeek-V4-Flash-0731", "DeepSeek-V4-Flash-A",
 		},
 	},
 	"deepseek-v4-1-flash-economy-261017": {Label: "DeepSeek V4.1 Flash Economy"},
-	"DeepSeek-V4-Flash": {
-		Label:   "DeepSeek V4 Flash",
-		Aliases: []string{"DeepSeek-V4-Flash-0731", "DeepSeek-V4-Flash-A"},
-	},
 	"deepseek-v4-pro": {
 		Label: "DeepSeek V4 Pro",
 		Aliases: []string{

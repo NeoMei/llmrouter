@@ -82,8 +82,10 @@ func TestDefaultCatalogFamiliesConsolidateMultiChannelVariants(t *testing.T) {
 		avail[n] = true
 	}
 	grouped, owners := catalogAliases(families, func(id string) bool { return avail[id] }, nil)
-	require.ElementsMatch(t, []string{"DeepSeek-V4.1-Flash", "DeepSeek-V4.1-Flash-1214", "DeepSeek-V4.1-Flash-1017"}, grouped["deepseek-flash"])
-	require.ElementsMatch(t, []string{"DeepSeek-V4-Flash-0731", "DeepSeek-V4-Flash-A"}, grouped["DeepSeek-V4-Flash"])
+	require.ElementsMatch(t, []string{
+		"DeepSeek-V4.1-Flash", "DeepSeek-V4.1-Flash-1214", "DeepSeek-V4.1-Flash-1017",
+		"DeepSeek-V4-Flash", "DeepSeek-V4-Flash-0731", "DeepSeek-V4-Flash-A",
+	}, grouped["deepseek-flash"])
 	require.ElementsMatch(t, []string{"DeepSeek-V4-Pro", "DeepSeek-V4-Pro-0813", "DeepSeek-V4-Pro-0817", "DeepSeek-V4-Pro-A"}, grouped["deepseek-v4-pro"])
 	require.Equal(t, []string{"k3.2-flash"}, grouped["kimi-k3.2-flash"])
 	require.Equal(t, "glm-5.3", owners["GLM-5.3"])
@@ -96,6 +98,6 @@ func TestDefaultCatalogFamiliesConsolidateMultiChannelVariants(t *testing.T) {
 	require.Equal(t, "text-embedding-v4", owners["Text-Embedding-V4-A"])
 	require.Equal(t, "gte-rerank-v2", owners["GTE-Rerank-V2-A"])
 	require.Equal(t, "Xing4.1-Preview", owners["Xing4.1-Preview-Free"])
-	// 49 raw channel names fold cleanly into 21 canonical entries.
-	require.Equal(t, 21, len(allNames)-len(owners))
+	// 49 raw channel names fold cleanly into 20 canonical entries.
+	require.Equal(t, 20, len(allNames)-len(owners))
 }
